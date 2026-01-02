@@ -2,72 +2,44 @@ package darwin.model;
 import java.util.Random;
 
 public enum MapDirection {
-    NORTH,
-    NORTHEAST,
-    EAST,
-    SOUTHEAST,
-    SOUTH,
-    SOUTHWEST,
-    WEST,
-    NORTHWEST;
+    // (Nazwa, Wektor)
+    NORTH     ("Północ",            new Vector2d(0, 1)),
+    NORTHEAST ("Północny Wschód",   new Vector2d(1, 1)),
+    EAST      ("Wschód",            new Vector2d(1, 0)),
+    SOUTHEAST ("Południowy Wschód", new Vector2d(1, -1)),
+    SOUTH     ("Południe",          new Vector2d(0, -1)),
+    SOUTHWEST ("Południowy Zachód", new Vector2d(-1, -1)),
+    WEST      ("Zachód",            new Vector2d(-1, 0)),
+    NORTHWEST ("Północny Zachód",   new Vector2d(-1, 1));
 
+    private final String translation;
+    private final Vector2d unitVector;
+
+    private static final MapDirection[] VALUES = values(); //tablica obiektów
     private static final Random RANDOM = new Random(); // generator losowy do metody random()
+
+    MapDirection(String translation, Vector2d unitVector) {
+        this.translation = translation;
+        this.unitVector = unitVector;
+    }
 
     @Override
     public String toString() {
-        return switch (this) {
-            case NORTH -> "Północ";
-            case NORTHEAST -> "Północny Wschód";
-            case EAST -> "Wschód";
-            case SOUTHEAST -> "Południowy Wschód";
-            case SOUTH -> "Południe";
-            case SOUTHWEST -> "Południowy Zachód";
-            case WEST -> "Zachód";
-            case NORTHWEST -> "Północny Zachód";
-        };
-    }
-
-    public MapDirection next() {
-        return switch (this){
-            case NORTH -> NORTHEAST;
-            case NORTHEAST -> EAST;
-            case EAST -> SOUTHEAST;
-            case SOUTHEAST -> SOUTH;
-            case SOUTH -> SOUTHWEST;
-            case SOUTHWEST -> WEST;
-            case WEST -> NORTHWEST;
-            case NORTHWEST -> NORTH;
-        };
-    }
-
-    public MapDirection previous() {
-        return switch (this){
-            case NORTH -> NORTHWEST;
-            case NORTHWEST -> WEST;
-            case WEST -> SOUTHWEST;
-            case SOUTHWEST -> SOUTH;
-            case SOUTH -> SOUTHEAST;
-            case SOUTHEAST -> EAST;
-            case EAST -> NORTHEAST;
-            case NORTHEAST -> NORTH;
-
-        };
+        return translation;
     }
 
     public Vector2d toUnitVector() {
-        return switch (this){
-            case NORTH -> new Vector2d(0, 1);
-            case NORTHEAST -> new Vector2d(1, 1);
-            case EAST -> new Vector2d(1, 0);
-            case SOUTHEAST -> new Vector2d(1, -1);
-            case SOUTH -> new Vector2d(0, -1);
-            case SOUTHWEST -> new Vector2d(-1, -1);
-            case WEST -> new Vector2d(-1, 0);
-            case NORTHWEST -> new Vector2d(-1, 1);
-        };
-
+        return unitVector;
     }
 
+    //(obecny_indeks + 1) modulo liczba_kierunków
+    public MapDirection next(){
+        return VALUES[(this.ordinal() + 1) % VALUES.length];
+    }
+
+    public MapDirection previous() {
+        return VALUES[(this.ordinal() + VALUES.length - 1) % VALUES.length];
+    }
 
    /* Metoda służąca do losowania początkowej orientacji zwierzęcia przy jego narodzinach */
     public static MapDirection random() {
