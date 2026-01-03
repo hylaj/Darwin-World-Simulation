@@ -6,6 +6,9 @@
     <content url="file://$MODULE_DIR$/../../app/src/main">
       <sourceFolder url="file://$MODULE_DIR$/../../app/src/main/java" isTestSource="false" />
     </content>
+    <content url="file://$MODULE_DIR$/../../app/src/main">
+      <sourceFolder url="file://$MODULE_DIR$/../../app/src/main/java" isTestSource="false" />
+    </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
