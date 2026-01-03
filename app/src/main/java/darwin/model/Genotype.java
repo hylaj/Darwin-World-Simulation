@@ -20,7 +20,7 @@ public class Genotype {
     }
 
     //konstruktor dla potomnych zwierząt
-    Genotype(Genotype p1, Genotype p2, int energyP1, int energyP2){
+    Genotype(Genotype p1, Genotype p2, int energyP1, int energyP2, int minMutations, int maxMutations ){
         int size = p1.genes.length;
         this.genes = new int[size];
 
@@ -58,11 +58,14 @@ public class Genotype {
 
         //Mutacje - losowanie ile genów zostanie zmutowanych, które geny zostaną zmutowane i jakie będą nowe wartości
 
-        int mutationCount = random.nextInt(size);
+        int mutationCount = random.nextInt(minMutations, maxMutations+1);
         for (int i = 0; i < mutationCount; i++){
             int indexToMutate = random.nextInt(size);
             int newGene = random.nextInt(8);
 
+            while(newGene == this.genes[indexToMutate]){
+                newGene = random.nextInt(8);
+            }
             this.genes[indexToMutate] = newGene;
         }
 
