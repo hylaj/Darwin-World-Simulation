@@ -43,8 +43,7 @@ public enum MapDirection {
 
    /* Metoda służąca do losowania początkowej orientacji zwierzęcia przy jego narodzinach */
     public static MapDirection random() {
-        MapDirection[] directions = values();
-        return directions[RANDOM.nextInt(directions.length)];
+        return VALUES[RANDOM.nextInt(VALUES.length)];
     }
 
 }
