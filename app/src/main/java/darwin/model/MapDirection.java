@@ -32,6 +32,7 @@ public enum MapDirection {
         return unitVector;
     }
 
+    // CZY TA METODA POTRZEBNA?
     //(obecny_indeks + 1) modulo liczba_kierunków
     public MapDirection next(){
         return VALUES[(this.ordinal() + 1) % VALUES.length];
@@ -43,8 +44,12 @@ public enum MapDirection {
 
    /* Metoda służąca do losowania początkowej orientacji zwierzęcia przy jego narodzinach */
     public static MapDirection random() {
-        MapDirection[] directions = values();
-        return directions[RANDOM.nextInt(directions.length)];
+        return VALUES[RANDOM.nextInt(VALUES.length)];
+    }
+
+    public MapDirection rotate(int rotation) {
+        int newIndex = (this.ordinal() + rotation) % VALUES.length;
+        return VALUES[newIndex];
     }
 
 }
