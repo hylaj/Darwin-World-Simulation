@@ -1,5 +1,8 @@
 package darwin.model;
 
+import darwin.world.DarwinMap;
+import darwin.world.SimulationConfig;
+
 public class Animal implements Comparable<Animal>{
 
     private final SimulationConfig config;
@@ -125,4 +128,35 @@ public class Animal implements Comparable<Animal>{
     //public void setStrategy(IMoveStrategy strategy){}
 
 
+    // gettery i settery
+    // Ppotrzebne dla DarwinMap do obsługi granic i rysowania
+
+    public Vector2d getPosition() {
+        return position;
+    }
+
+    public MapDirection getOrientation() {
+        return orientation;
+    }
+
+    public void setOrientation(MapDirection orientation) {
+        this.orientation = orientation;
+    }
+
+    // Mozliwe, że przyda się później
+    public int getEnergy() {
+        return energy;
+    }
+
+    public Genotype getGenotype() {
+        return genotype;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    public int getChildrenCount() {
+        return childrenCount;
+    }
 }

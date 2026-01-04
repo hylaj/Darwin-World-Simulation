@@ -52,5 +52,11 @@ public enum MapDirection {
         return VALUES[newIndex];
     }
 
+    // metoda służąca do odbijania się od biegunow kuli ziemskiej, zwraca kierunek przeciwny (obrót o 180 stopni)
+    public MapDirection opposite() {
+        int newIndex = (this.ordinal() + 4) % VALUES.length;
+        return VALUES[newIndex];
+    }
+
 }
 
