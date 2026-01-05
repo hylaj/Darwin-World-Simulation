@@ -3,7 +3,7 @@ package darwin.model;
 import darwin.world.DarwinMap;
 import darwin.world.SimulationConfig;
 
-public class Animal implements Comparable<Animal>{
+public class Animal implements Comparable<Animal>, IMapElement{
 
     private final SimulationConfig config;
 
@@ -158,5 +158,9 @@ public class Animal implements Comparable<Animal>{
 
     public int getChildrenCount() {
         return childrenCount;
+    }
+
+    public String getImageResource() {
+        return "animal.png";
     }
 }
