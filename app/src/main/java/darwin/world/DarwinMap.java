@@ -51,32 +51,6 @@ public class DarwinMap {
         return animals.getOrDefault(position, Collections.emptyList());
     }
 
-    // metoda zamieniona na normalizePosition() i canMoveTo() - CZY POTRZEBNA correctPosition?
-    // Metoda sprawdza czy zwierzę nie wyszło poza świat i koryguje pozycję.
-    public Vector2d correctPosition(Vector2d potentialPosition, Animal animal) {
-        int width = config.width();
-        int height = config.height();
-        int x = potentialPosition.getX();
-        int y = potentialPosition.getY();
-
-        //obsługa biegunów
-        if (y >= height || y < 0) {
-            // Zwierzę zostaje na starym Y
-            // I musi się obrócić o 180 stopni
-            animal.setOrientation(animal.getOrientation().opposite());
-            return animal.getPosition();
-        }
-
-        //obsługa zawijania
-        if (x >= width) {
-            x = 0; // Wyszło z prawej -> wchodzi z lewej
-        } else if (x < 0) {
-            x = width - 1; // Wyszło z lewej -> wchodzi z prawej
-        }
-        return new Vector2d(x, y);
-    }
-
-
     public void removeDeadAnimals() {
         // TODO
     }
