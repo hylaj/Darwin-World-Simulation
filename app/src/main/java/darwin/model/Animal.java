@@ -3,7 +3,10 @@ package darwin.model;
 import darwin.world.DarwinMap;
 import darwin.world.SimulationConfig;
 
-public class Animal implements Comparable<Animal>{
+import java.util.ArrayList;
+import java.util.List;
+
+public class Animal implements Comparable<Animal>, IMapElement{
 
     private final SimulationConfig config;
 
@@ -13,42 +16,36 @@ public class Animal implements Comparable<Animal>{
     private final Genotype genotype;
     private Vector2d position;
     private MapDirection orientation;
+    private final List<IPositionChangeObserver> observers = new ArrayList<>();
     //private IMoveStrategy moveStrategy;
-    //private List<IPositionChangeObserver> observers;
-
 
 
     //konstruktor dla pierwszych zwierząt
     Animal(Vector2d position, SimulationConfig config){
         this.config = config;
-        this.energy = 15; // DOCELOWO - parametr z config, np. confing.energy
+        this.energy = config.startEnergy();
         this.position = position;
-        this.genotype = new Genotype(10); //DOCELOWO - wartosc z config (new Genotype(config.GenomeLength))
+        this.genotype = new Genotype(config.genomeLength());
         this.orientation = MapDirection.random();
-
     }
 
     //konstruktor dla potomnych zwierząt
-
     Animal(Animal P1, Animal P2, int energyFromP1, int energyFromP2){
         this.config = P1.config;
         this.position = P1.position;
         this.energy = energyFromP1 + energyFromP2;
-
         this.genotype = new Genotype(
                 P1.genotype,
                 P2.genotype,
                 P1.energy,
                 P2.energy,
-                0,5
-        ); // DOCELOWO minMutations i maxMutations mają być wzięte z config
-
+                config.minMutations(),config.maxMutations()
+        );
         this.orientation = MapDirection.random();
     }
 
-    //DOCELOWO energyAmount ma być wzięte z config
-    public void eat(int energyAmount){
-        this.energy += energyAmount;
+    public void eat(){
+        this.energy += config.plantEnergy();
     }
 
     public boolean isDead(){
@@ -77,31 +74,29 @@ public class Animal implements Comparable<Animal>{
     }
 
     public void move(DarwinMap map) {
+        Vector2d oldPosition = this.position;
+
         int rotation = genotype.nextGene();
         this.orientation = this.orientation.rotate(rotation); //obracamy zwierzę
 
         Vector2d unitVector = this.orientation.toUnitVector();
         Vector2d desiredPosition = this.position.add(unitVector); //pozycja, na którą zwierze chce wejść
 
-        // UZUPEŁNIĆ - sprawdzenie czy zwierze nie wychodzi poza granice mapy
-        //W domyślnym wariancie projektu mapa działa jak kula ziemska, tzn. po dotarciu do lewej krawędzi mapy,
-        // zwierzak wychodzi z prawej strony. Po dotarciu do jednego z biegunów (północnego lub południowego)
-        // odbija się od nich, zmieniając zwrot swojego wektora ruchu na przeciwny.
-        Vector2d newPosition = desiredPosition; // UZUPEŁNIĆ - napisać logike jeśli zwierze wyszlo poza mape
 
-        this.position = newPosition;
+        if (map.canMoveTo(desiredPosition)) { //Nie ma bieguna - pytamy mapę o zawijanie kuli ziemskiej (prawo/lewo)
+            this.position = map.normalizePosition(desiredPosition);
+        } else{ //Uderzamy w biegun (Północ/Południe)
+            this.orientation = this.orientation.opposite();
+        }
 
-        //UZUPEŁNIĆ - powiadomienie obserwatorów
-
-
-        this.energy -= 1; // UZUPEŁNIĆ - energia tracona przez zwierzaka na koniec dnia jest zapisana w config
-
-
+        if (!this.position.equals(oldPosition)){
+            positionChanged(oldPosition, this.position);
+        }
+        this.energy -= config.moveEnergy();
     }
 
     public Animal reproduce(Animal partner) {
-        int energyCost = 3; //DOCELOWO - wartosc z config (energia rodziców zużywana by stworzyć potomka)
-                            // np.   int energyCost = config.getReproductionCost();
+        int energyCost = config.reproductionCost();
         this.subtractEnergy(energyCost);
         partner.subtractEnergy(energyCost);
 
@@ -124,12 +119,10 @@ public class Animal implements Comparable<Animal>{
     private void getOlder(){
         this.age++;
     }
-    //public void addObserver(IPositionChangeObserver obs){}
-    //public void setStrategy(IMoveStrategy strategy){}
 
 
     // gettery i settery
-    // Ppotrzebne dla DarwinMap do obsługi granic i rysowania
+    // Potrzebne dla DarwinMap do obsługi granic i rysowania
 
     public Vector2d getPosition() {
         return position;
@@ -159,4 +152,23 @@ public class Animal implements Comparable<Animal>{
     public int getChildrenCount() {
         return childrenCount;
     }
+
+    public String getImageResource() {
+        return "animal.png";
+    }
+
+    public void addObserver(IPositionChangeObserver observer){
+        this.observers.add(observer);
+    }
+    public void removeObserver(IPositionChangeObserver observer){
+        this.observers.remove(observer);
+    }
+
+    private void positionChanged(Vector2d oldPosition, Vector2d newPosition){
+        for (IPositionChangeObserver observer : this.observers) {
+            observer.positionChanged(this, oldPosition, newPosition);
+        }
+    }
+
+    //public void setStrategy(IMoveStrategy strategy){}
 }

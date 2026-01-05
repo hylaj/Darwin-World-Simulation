@@ -51,6 +51,7 @@ public class DarwinMap {
         return animals.getOrDefault(position, Collections.emptyList());
     }
 
+    // metoda zamieniona na normalizePosition() i canMoveTo() - CZY POTRZEBNA correctPosition?
     // Metoda sprawdza czy zwierzę nie wyszło poza świat i koryguje pozycję.
     public Vector2d correctPosition(Vector2d potentialPosition, Animal animal) {
         int width = config.width();
@@ -119,5 +120,23 @@ public class DarwinMap {
 
     public Map<Vector2d, Grass> getGrasses() {
         return Collections.unmodifiableMap(grasses);
+    }
+
+    public boolean canMoveTo(Vector2d position) {
+        return position.getY() >= 0 && position.getY() < config.height();
+    }
+
+    public Vector2d normalizePosition(Vector2d position) {
+        int newX = position.getX();
+        int width = config.width();
+
+        if (newX < 0) {
+            newX = width - 1; // Przeskok z lewej na prawą
+        } else if (newX >= width) {
+            newX = 0;         // Przeskok z prawej na lewą
+        }
+
+        // Y się nie zmienia, bo ta metoda zakłada, że canMoveTo już przeszło
+        return new Vector2d(newX, position.getY());
     }
 }
