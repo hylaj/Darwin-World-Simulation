@@ -54,7 +54,7 @@ public class DarwinMap {
 
 
     public void removeDeadAnimals() {
-        // Jednym przejściem czyścimy listy z martwych i usuwamy puste pola z mapy
+        // jednym przejściem czyścimy listy z martwych i usuwamy puste pola z mapy
         animals.entrySet().removeIf(entry -> {
             List<Animal> list = entry.getValue();
             list.removeIf(Animal::isDead);
@@ -62,31 +62,47 @@ public class DarwinMap {
         });
     }
 
+/*Jeśli zrobimy statystk (+2 pky) to removeDeadAnimals będzie zwracać liste  deadAnimals
+    public List<Animal> removeDeadAnimals() {
+        List<Animal> deadAnimals = new ArrayList<>();
+
+        animals.values().forEach(list -> {
+            list.stream()
+                    .filter(Animal::isDead)
+                    .forEach(deadAnimals::add);
+
+            list.removeIf(Animal::isDead);
+        });
+
+        animals.values().removeIf(List::isEmpty);
+
+        return deadAnimals;
+    }*/
+
     public void consumption() {
-        // Robimy kopię pozycji trawy, żeby bezpiecznie usuwać ją podczas pętli
         Set<Vector2d> grassPositions = new HashSet<>(grasses.keySet());
 
         for (Vector2d position : grassPositions) {
             List<Animal> animalsAtPosition = animals.get(position);
 
-            // Jeśli na polu ze zwierzakami jest trawa
+            // jeśli na polu ze zwierzakami jest trawa
             if (animalsAtPosition != null && !animalsAtPosition.isEmpty()) {
-                // Sortujemy - najsilniejszy je pierwszy (zgodnie z Comparable w Animal)
+                // sortujemy, najsilniejszy je pierwszy
                 animalsAtPosition.sort(Comparator.reverseOrder());
                 Animal winner = animalsAtPosition.get(0);
 
                 winner.eat();
-                grasses.remove(position); // Trawa znika z mapy
+                grasses.remove(position); // trawa znika z mapy
             }
         }
     }
 
     public void reproduction() {
-        List<Animal> children = new ArrayList<>(); // Lista na nowe dzieci
+        List<Animal> children = new ArrayList<>(); // lista na nowe dzieci
 
         for (List<Animal> animalsAtPosition : animals.values()) {
             if (animalsAtPosition.size() >= 2) {
-                // Wybieramy dwóch najsilniejszych rodziców
+                // wybieramy dwóch najsilniejszych rodziców
                 animalsAtPosition.sort(Comparator.reverseOrder());
                 Animal parent1 = animalsAtPosition.get(0);
                 Animal parent2 = animalsAtPosition.get(1);
@@ -99,7 +115,6 @@ public class DarwinMap {
                 }
             }
         }
-
         // Stawiamy wszystkie urodzone dzieci na mapie
         for (Animal child : children) {
             place(child);
@@ -109,7 +124,6 @@ public class DarwinMap {
     public void growGrass() {
         int plantsToGrow = config.initialPlants();
 
-        // Sadzimy tyle roślin, ile nakazuje konfiguracja
         for (int i = 0; i < plantsToGrow; i++) {
             plantOneGrass();
         }
@@ -119,7 +133,7 @@ public class DarwinMap {
         int width = config.width();
         int height = config.height();
 
-        // Wyliczamy pas dżungli (równika) na środku mapy
+        // Wyliczamy równik
         int jungleHeight = (int) (height * config.jungleRatio() / 100.0);
         int jungleLowerY = (height - jungleHeight) / 2;
         int jungleUpperY = jungleLowerY + jungleHeight;
@@ -127,7 +141,7 @@ public class DarwinMap {
         List<Vector2d> jungleFreeSpots = new ArrayList<>();
         List<Vector2d> steppeFreeSpots = new ArrayList<>();
 
-        // Szukamy wolnych miejsc (tylko tam, gdzie NIE ma trawy)
+        // Szukamy wolnych miejsc
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 Vector2d pos = new Vector2d(x, y);
@@ -149,27 +163,26 @@ public class DarwinMap {
             if (!jungleFreeSpots.isEmpty()) {
                 chosenPos = jungleFreeSpots.get(random.nextInt(jungleFreeSpots.size()));
             } else if (!steppeFreeSpots.isEmpty()) {
-                // Jak dżungla pełna -> sadzimy na stepie
+                // jeśli dzungla jest pelna to sadzimy na stepie
                 chosenPos = steppeFreeSpots.get(random.nextInt(steppeFreeSpots.size()));
             }
         } else {
             if (!steppeFreeSpots.isEmpty()) {
                 chosenPos = steppeFreeSpots.get(random.nextInt(steppeFreeSpots.size()));
             } else if (!jungleFreeSpots.isEmpty()) {
-                // Jak step pełny -> sadzimy w dżungli
+                // jesli step jest pelny to sadzimy w dzungli
                 chosenPos = jungleFreeSpots.get(random.nextInt(jungleFreeSpots.size()));
             }
         }
 
-        // Jeśli znaleziono miejsce, sadzimy trawę
         if (chosenPos != null) {
             grasses.put(chosenPos, new Grass(chosenPos));
         }
     }
 
+    // do FOMO
     public List<Animal> getAnimalsInRadius(Vector2d center, int radius) {
         List<Animal> neighbors = new ArrayList<>();
-        // Przeglądamy wszystkie zwierzęta i sprawdzamy odległość (potrzebne do FOMO)
         for (List<Animal> animalList : animals.values()) {
             for (Animal animal : animalList) {
                 if (animal.getPosition().distance(center) <= radius) {
