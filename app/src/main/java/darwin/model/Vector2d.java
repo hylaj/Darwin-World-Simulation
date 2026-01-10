@@ -59,4 +59,20 @@ public class Vector2d {
     public double distance(Vector2d other) {
         return Math.sqrt(Math.pow(this.x - other.x, 2) + Math.pow(this.y - other.y, 2));
     }
+
+    public Vector2d toUnitVector() {
+        int xUnit = 0;
+        int yUnit = 0;
+
+        // Jeśli x > 0 to 1, jeśli x < 0 to -1, jeśli 0 to 0
+        if (this.x > 0) xUnit = 1;
+        else if (this.x < 0) xUnit = -1;
+
+        // To samo dla y
+        if (this.y > 0) yUnit = 1;
+        else if (this.y < 0) yUnit = -1;
+
+        return new Vector2d(xUnit, yUnit);
+    }
+
 }

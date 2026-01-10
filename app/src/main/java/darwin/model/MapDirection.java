@@ -58,5 +58,15 @@ public enum MapDirection {
         return VALUES[newIndex];
     }
 
+    // zamienia wektor jednostkowy na pasujący kierunek
+    public static MapDirection fromUnitVector(Vector2d vector) {
+        for (MapDirection direction : values()) {
+            if (direction.unitVector.equals(vector)) {
+                return direction;
+            }
+        }
+        return NORTH;
+    }
+
 }
 
