@@ -24,7 +24,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
 
 
     //konstruktor dla pierwszych zwierząt
-    Animal(Vector2d position, SimulationConfig config){
+    public Animal(Vector2d position, SimulationConfig config){
         this.config = config;
         this.energy = config.startEnergy();
         this.position = position;
@@ -207,4 +207,21 @@ public class Animal implements Comparable<Animal>, IMapElement{
         this.orientation = this.orientation.rotate(rotation);
     }
 
+
+
+    @Override
+    public String toString() {
+        // Wyświetla orientację zwierzaka, np. N, S, E...
+        // Lub możesz użyć strzałek jeśli konsola obsługuje UTF-8: "↑", "↗", "→", "↘", "↓", "↙", "←", "↖"
+        return switch (this.orientation) {
+            case NORTH -> "N";
+            case SOUTH -> "S";
+            case EAST -> "E";
+            case WEST -> "W";
+            case NORTHEAST -> "ne";
+            case NORTHWEST -> "nw";
+            case SOUTHEAST -> "se";
+            case SOUTHWEST -> "sw";
+        };
+    }
 }

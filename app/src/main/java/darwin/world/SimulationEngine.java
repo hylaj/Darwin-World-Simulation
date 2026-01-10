@@ -29,7 +29,7 @@ public class SimulationEngine implements Runnable {
 
             try {
                 // opoźnienie symulacji
-                Thread.sleep(300);
+                Thread.sleep(1000);
             } catch (InterruptedException e) {
                 System.out.println("Stop");
                 break;

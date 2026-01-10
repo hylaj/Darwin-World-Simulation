@@ -9,4 +9,9 @@ public record Grass(Vector2d position) implements IMapElement {
     public String getImageResource() {
         return "grass.png";
     }
+
+    @Override
+    public String toString() {
+        return "*"; // Gwiazdka jako trawa
+    }
 }

@@ -15,8 +15,27 @@ public class DarwinMap {
     private final List<IMapObserver> observers = new ArrayList<>();
     private final Random random = new Random();
 
+    // 1. Zmień konstruktor
     public DarwinMap(SimulationConfig config) {
         this.config = config;
+        initializeAnimals(); // <--- DODAJ TO WYWOŁANIE
+    }
+
+    // 2. Dodaj tę metodę (najlepiej pod konstruktorem)
+    private void initializeAnimals() {
+        for (int i = 0; i < config.initialAnimals(); i++) {
+            // Losujemy pozycję na mapie
+            Vector2d position = new Vector2d(
+                    random.nextInt(config.width()),
+                    random.nextInt(config.height())
+            );
+
+            // Tworzymy zwierzaka (korzystając z Twojego konstruktora w Animal)
+            Animal animal = new Animal(position, config);
+
+            // Wstawiamy go na mapę
+            place(animal);
+        }
     }
 
     public void place(Animal animal) {
