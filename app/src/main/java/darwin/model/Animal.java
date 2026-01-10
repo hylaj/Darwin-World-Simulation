@@ -1,5 +1,8 @@
 package darwin.model;
 
+import darwin.behaviour.BasicMoveStrategy;
+import darwin.behaviour.FomoMoveStrategy;
+import darwin.behaviour.IMoveStrategy;
 import darwin.world.DarwinMap;
 import darwin.world.SimulationConfig;
 
@@ -17,7 +20,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
     private Vector2d position;
     private MapDirection orientation;
     private final List<IPositionChangeObserver> observers = new ArrayList<>();
-    //private IMoveStrategy moveStrategy;
+    private final IMoveStrategy moveStrategy;
 
 
     //konstruktor dla pierwszych zwierząt
@@ -27,6 +30,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
         this.position = position;
         this.genotype = new Genotype(config.genomeLength());
         this.orientation = MapDirection.random();
+        this.moveStrategy = createMoveStrategy();
     }
 
     //konstruktor dla potomnych zwierząt
@@ -42,10 +46,70 @@ public class Animal implements Comparable<Animal>, IMapElement{
                 config.minMutations(),config.maxMutations()
         );
         this.orientation = MapDirection.random();
+        this.moveStrategy = createMoveStrategy();
+    }
+
+
+    private IMoveStrategy createMoveStrategy() {
+        // Zawsze potrzebujemy strategii bazowej
+        IMoveStrategy basic = new BasicMoveStrategy();
+
+        if (config.isFomoVariant()) {
+            // Wariant FOMO dekoruje Basic
+            return new FomoMoveStrategy(
+                    basic,
+                    config.fomoRadius(),
+                    config.fomoThreshold(),
+                    config.fomoMaxDistance()
+            );
+        } else {
+            // Wariant zwykły
+            return basic;
+        }
     }
 
     public void eat(){
+        if (moveStrategy.isDistracted()) {
+            return;
+        }
         this.energy += config.plantEnergy();
+    }
+
+    public boolean canEat(){
+        return !moveStrategy.isDistracted();
+    }
+
+    public void move(DarwinMap map) {
+        Vector2d oldPosition = this.position;
+
+        this.position = moveStrategy.decideNextPosition(this, map);
+
+        if (!this.position.equals(oldPosition)){
+            positionChanged(oldPosition, this.position);
+        }
+        this.energy -= config.moveEnergy();
+    }
+
+    public Animal reproduce(Animal partner) {
+        if (!this.canReproduce() || !partner.canReproduce()) {
+            return null;
+        }
+
+        int energyCost = config.reproductionCost();
+        this.subtractEnergy(energyCost);
+        partner.subtractEnergy(energyCost);
+
+        Animal child = new Animal(this, partner, energyCost, energyCost);
+
+        this.updateChildrenCount();
+        partner.updateChildrenCount();
+
+        return child;
+    }
+
+    public boolean canReproduce(){
+        int reproductionEnergy = config.reproductionEnergy();
+        return energy >= reproductionEnergy;
     }
 
     public boolean isDead(){
@@ -71,41 +135,6 @@ public class Animal implements Comparable<Animal>, IMapElement{
 
         return 0; // DO OBSŁUŻENIA w Map- jeżeli powyższe nie pozwala rozstrzygnąć, to wśród remisujących organizmów wybieramy losowo
 
-    }
-
-    public void move(DarwinMap map) {
-        Vector2d oldPosition = this.position;
-
-        int rotation = genotype.nextGene();
-        this.orientation = this.orientation.rotate(rotation); //obracamy zwierzę
-
-        Vector2d unitVector = this.orientation.toUnitVector();
-        Vector2d desiredPosition = this.position.add(unitVector); //pozycja, na którą zwierze chce wejść
-
-
-        if (map.canMoveTo(desiredPosition)) { //Nie ma bieguna - pytamy mapę o zawijanie kuli ziemskiej (prawo/lewo)
-            this.position = map.normalizePosition(desiredPosition);
-        } else{ //Uderzamy w biegun (Północ/Południe)
-            this.orientation = this.orientation.opposite();
-        }
-
-        if (!this.position.equals(oldPosition)){
-            positionChanged(oldPosition, this.position);
-        }
-        this.energy -= config.moveEnergy();
-    }
-
-    public Animal reproduce(Animal partner) {
-        int energyCost = config.reproductionCost();
-        this.subtractEnergy(energyCost);
-        partner.subtractEnergy(energyCost);
-
-        Animal child = new Animal(this, partner, energyCost, energyCost);
-
-        this.updateChildrenCount();
-        partner.updateChildrenCount();
-
-        return child;
     }
 
     private void updateChildrenCount() {
@@ -141,6 +170,10 @@ public class Animal implements Comparable<Animal>, IMapElement{
         return energy;
     }
 
+    public SimulationConfig getConfig(){
+        return config;
+    }
+
     public Genotype getGenotype() {
         return genotype;
     }
@@ -170,5 +203,8 @@ public class Animal implements Comparable<Animal>, IMapElement{
         }
     }
 
-    //public void setStrategy(IMoveStrategy strategy){}
+    public void rotate(int rotation) {
+        this.orientation = this.orientation.rotate(rotation);
+    }
+
 }
