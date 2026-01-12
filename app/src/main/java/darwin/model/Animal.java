@@ -24,7 +24,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
 
 
     //konstruktor dla pierwszych zwierząt
-    Animal(Vector2d position, SimulationConfig config){
+    public Animal(Vector2d position, SimulationConfig config){
         this.config = config;
         this.energy = config.startEnergy();
         this.position = position;
