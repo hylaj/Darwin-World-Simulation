@@ -17,6 +17,18 @@ public class DarwinMap {
 
     public DarwinMap(SimulationConfig config) {
         this.config = config;
+        initializeAnimals();
+    }
+
+    private void initializeAnimals() {
+        for (int i = 0; i < config.initialAnimals(); i++) {
+            Vector2d position = new Vector2d(
+                    random.nextInt(config.width()),
+                    random.nextInt(config.height())
+            );
+            Animal animal = new Animal(position, config);
+            place(animal);
+        }
     }
 
     public void place(Animal animal) {
