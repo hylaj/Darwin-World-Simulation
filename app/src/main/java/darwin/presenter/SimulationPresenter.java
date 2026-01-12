@@ -42,7 +42,7 @@ public class SimulationPresenter implements IMapObserver {
 
     private DarwinMap map;
     private SimulationEngine engine;
-    private boolean isGameOver = false; // <--- DODAJ TĘ LINIJKĘ
+    private boolean isGameOver = false;
     private int dayCounter = 0;
 
     public void setWorldMap(DarwinMap map) {
@@ -73,13 +73,11 @@ public class SimulationPresenter implements IMapObserver {
             drawMap();
             updateStats();
             dayCounter++; // Zwiększamy licznik dni
-
-            // --- NOWY KOD: SPRAWDZANIE KONCA GRY ---
+            
             if (map.getAnimalCount() == 0 && !isGameOver) {
-                isGameOver = true; // Zapobiegamy ponownemu wyświetleniu
+                isGameOver = true;
                 showGameOverAlert();
             }
-            // ---------------------------------------
         });
     }
 
