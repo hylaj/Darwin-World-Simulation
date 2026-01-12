@@ -12,14 +12,12 @@ import java.util.List;
 public class Animal implements Comparable<Animal>, IMapElement{
 
     private final SimulationConfig config;
-
     private int energy;
     private int age = 0;
     private int childrenCount =0;
     private final Genotype genotype;
     private Vector2d position;
     private MapDirection orientation;
-    private final List<IPositionChangeObserver> observers = new ArrayList<>();
     private final IMoveStrategy moveStrategy;
 
 
@@ -69,10 +67,9 @@ public class Animal implements Comparable<Animal>, IMapElement{
     }
 
     public void eat(){
-        if (moveStrategy.isDistracted()) {
-            return;
+        if (canEat()) {
+            this.energy += config.plantEnergy();
         }
-        this.energy += config.plantEnergy();
     }
 
     public boolean canEat(){
@@ -80,13 +77,8 @@ public class Animal implements Comparable<Animal>, IMapElement{
     }
 
     public void move(DarwinMap map) {
-        Vector2d oldPosition = this.position;
-
+        this.age++; // Starzenie się
         this.position = moveStrategy.decideNextPosition(this, map);
-
-        if (!this.position.equals(oldPosition)){
-            positionChanged(oldPosition, this.position);
-        }
         this.energy -= config.moveEnergy();
     }
 
@@ -108,8 +100,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
     }
 
     public boolean canReproduce(){
-        int reproductionEnergy = config.reproductionEnergy();
-        return energy >= reproductionEnergy;
+        return energy >= config.reproductionEnergy() && !moveStrategy.isDistracted();
     }
 
     public boolean isDead(){
@@ -190,18 +181,18 @@ public class Animal implements Comparable<Animal>, IMapElement{
         return "animal.png";
     }
 
-    public void addObserver(IPositionChangeObserver observer){
-        this.observers.add(observer);
-    }
-    public void removeObserver(IPositionChangeObserver observer){
-        this.observers.remove(observer);
-    }
-
-    private void positionChanged(Vector2d oldPosition, Vector2d newPosition){
-        for (IPositionChangeObserver observer : this.observers) {
-            observer.positionChanged(this, oldPosition, newPosition);
-        }
-    }
+//    public void addObserver(IPositionChangeObserver observer){
+//        this.observers.add(observer);
+//    }
+//    public void removeObserver(IPositionChangeObserver observer){
+//        this.observers.remove(observer);
+//    }
+//
+//    private void positionChanged(Vector2d oldPosition, Vector2d newPosition){
+//        for (IPositionChangeObserver observer : this.observers) {
+//            observer.positionChanged(this, oldPosition, newPosition);
+//        }
+//    }
 
     public void rotate(int rotation) {
         this.orientation = this.orientation.rotate(rotation);
@@ -214,14 +205,14 @@ public class Animal implements Comparable<Animal>, IMapElement{
         // Wyświetla orientację zwierzaka, np. N, S, E...
         // Lub możesz użyć strzałek jeśli konsola obsługuje UTF-8: "↑", "↗", "→", "↘", "↓", "↙", "←", "↖"
         return switch (this.orientation) {
-            case NORTH -> "N";
-            case SOUTH -> "S";
-            case EAST -> "E";
-            case WEST -> "W";
-            case NORTHEAST -> "ne";
-            case NORTHWEST -> "nw";
-            case SOUTHEAST -> "se";
-            case SOUTHWEST -> "sw";
+            case NORTH -> "n";
+            case SOUTH -> "s";
+            case EAST -> "e";
+            case WEST -> "w";
+            case NORTHEAST -> "a";
+            case NORTHWEST -> "b";
+            case SOUTHEAST -> "c";
+            case SOUTHWEST -> "d";
         };
     }
 }

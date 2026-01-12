@@ -11,18 +11,18 @@ public class WorldRunner {
     public static void main(String[] args) {
         SimulationConfig config = new SimulationConfig(
                 10, 10,       // width, height
-                20,           // startEnergy
+                10,           // startEnergy
                 1,            // moveEnergy
                 5,            // plantEnergy
                 20,           // jungleRatio
-                5,            // initialAnimals
+                30,            // initialAnimals
                 5,            // initialPlants
                 10,           // reproductionEnergy
                 5,            // reproductionCost
                 0, 5,         // mutations
                 5,            // genomeLength
-                false,         // isFomoVariant
-                2, 2, 5       // fomo params
+                true,         // isFomoVariant
+                4, 2, 5       // fomo params
         );
 
         DarwinMap map = new DarwinMap(config);
