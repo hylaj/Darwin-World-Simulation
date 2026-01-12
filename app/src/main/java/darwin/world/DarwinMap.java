@@ -57,7 +57,7 @@ public class DarwinMap {
         //każde zwierzę wykonuje ruch
         for (Animal animal : allAnimals) {
             animal.move(this);
-            animal.getOlder();
+            //animal.getOlder();
             place(animal);
         }
         //notifyObservers();
@@ -87,38 +87,56 @@ public class DarwinMap {
 
             // jeśli na polu ze zwierzakami jest trawa
             if (animalsAtPosition != null && !animalsAtPosition.isEmpty()) {
-                // sortujemy, najsilniejszy je pierwszy
-                animalsAtPosition.sort(Comparator.reverseOrder());
-                Animal winner = animalsAtPosition.get(0);
+                List<Animal> candidates = sortAndShuffle(animalsAtPosition);
 
-                winner.eat();
-                grasses.remove(position); // trawa znika z mapy
+                // Szukamy pierwszego, który NIE ma FOMO
+                for (Animal candidate : candidates) {
+                    if (candidate.canEat()) {
+                        candidate.eat();
+                        grasses.remove(position); // Trawa zjedzona
+                        break; // Tylko jeden je
+                    }
+                }
             }
         }
     }
 
     public void reproduction() {
-        List<Animal> children = new ArrayList<>(); // lista na nowe dzieci
+        // Kopia list, bo będziemy dodawać nowe dzieci do mapy w trakcie pętli
+        // (alternatywnie można zbierać dzieci do osobnej listy i dodać na koniec)
+        List<Animal> children = new ArrayList<>();
 
         for (List<Animal> animalsAtPosition : animals.values()) {
             if (animalsAtPosition.size() >= 2) {
-                // wybieramy dwóch najsilniejszych rodziców
-                animalsAtPosition.sort(Comparator.reverseOrder());
-                Animal parent1 = animalsAtPosition.get(0);
-                Animal parent2 = animalsAtPosition.get(1);
+                List<Animal> candidates = sortAndShuffle(animalsAtPosition);
+                Animal parent1 = candidates.get(0);
+                Animal parent2 = candidates.get(1);
 
-                // Sprawdzamy czy mają wystarczająco energii
-                if (parent1.getEnergy() >= config.reproductionEnergy() &&
-                        parent2.getEnergy() >= config.reproductionEnergy()) {
-
-                    children.add(parent1.reproduce(parent2));
+                // Sprawdzamy czy mogą się rozmnażać (energia + brak FOMO)
+                if (parent1.canReproduce() && parent2.canReproduce()) {
+                    Animal child = parent1.reproduce(parent2);
+                    if (child != null) {
+                        children.add(child);
+                    }
                 }
             }
         }
-        // Stawiamy wszystkie urodzone dzieci na mapie
+
+        // Dodajemy dzieci na mapę
         for (Animal child : children) {
             place(child);
         }
+    }
+
+    private List<Animal> sortAndShuffle(List<Animal> animals) {
+        List<Animal> copy = new ArrayList<>(animals);
+        // 1. Tasujemy, żeby przy remisach kolejność była losowa
+        Collections.shuffle(copy);
+        // 2. Sortujemy malejąco (najsilniejsi na początku)
+        // Sortowanie zachowa losową kolejność elementów równych (jeśli algorytm jest stabilny)
+        // lub i tak wymieszało je shuffle.
+        copy.sort(Comparator.reverseOrder());
+        return copy;
     }
 
     public void growGrass() {

@@ -27,11 +27,11 @@ public class DarwinApp extends Application {
                 2,            // moveEnergy
                 10,           // plantEnergy
                 20,           // jungleRatio
-                100,           // initialAnimals
+                250,           // initialAnimals
                 200,            // initialPlants
                 50,           // reproductionEnergy
                 10,           // reproductionCost
-                0, 5, 5,
+                0, 5, 4,
                 false, 0, 0, 0
         );
 
