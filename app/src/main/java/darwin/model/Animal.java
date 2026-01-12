@@ -145,7 +145,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
         this.energy -= energyAmountToReproduce;
     }
 
-    private void getOlder(){
+    public void getOlder(){
         this.age++;
     }
 
@@ -186,9 +186,9 @@ public class Animal implements Comparable<Animal>, IMapElement{
         return childrenCount;
     }
 
-    public String getImageResource() {
+    /*public String getImageResource() {
         return "animal.png";
-    }
+    }*/
 
     public void addObserver(IPositionChangeObserver observer){
         this.observers.add(observer);

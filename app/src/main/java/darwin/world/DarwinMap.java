@@ -3,8 +3,6 @@ package darwin.world;
 import darwin.model.Animal;
 import darwin.model.Grass;
 import darwin.model.Vector2d;
-import darwin.model.IPositionChangeObserver;
-
 import java.util.*;
 
 public class DarwinMap {
@@ -14,9 +12,16 @@ public class DarwinMap {
     private final SimulationConfig config;
     private final List<IMapObserver> observers = new ArrayList<>();
     private final Random random = new Random();
+    private final Statistics statistics = new Statistics();
+    private final IMapTopology topology;
+    private final IGrassGrowthStrategy grassStrategy;
+    private final MapStatisticsCalculator statsCalculator;
 
     public DarwinMap(SimulationConfig config) {
         this.config = config;
+        this.topology = new GlobeTopology(config.width(), config.height());
+        this.grassStrategy = new JungleGrassStrategy();
+        this.statsCalculator = new MapStatisticsCalculator();
         initializeAnimals();
     }
 
@@ -37,6 +42,10 @@ public class DarwinMap {
         animals.computeIfAbsent(position, k -> new ArrayList<>()).add(animal);
     }
 
+    public void addGrass(Grass grass) {
+        grasses.put(grass.getPosition(), grass);
+    }
+
     public void moveAnimals() {
         // kopia listy żeby nie modyfikować podczas iteracji
         List<Animal> allAnimals = new ArrayList<>();
@@ -48,34 +57,13 @@ public class DarwinMap {
         //każde zwierzę wykonuje ruch
         for (Animal animal : allAnimals) {
             animal.move(this);
-            if (!animal.isDead()) {
-                place(animal);
-            }
+            animal.getOlder();
+            place(animal);
         }
         //notifyObservers();
     }
 
-    public boolean isOccupied(Vector2d position) {
-        return animals.containsKey(position) && !animals.get(position).isEmpty();
-    }
-
-    public List<Animal> objectAt(Vector2d position) {
-        // Zwraca pustą listę zamiast null, jeśli pole jest puste
-        return animals.getOrDefault(position, Collections.emptyList());
-    }
-
-
     public void removeDeadAnimals() {
-        // jednym przejściem czyścimy listy z martwych i usuwamy puste pola z mapy
-        animals.entrySet().removeIf(entry -> {
-            List<Animal> list = entry.getValue();
-            list.removeIf(Animal::isDead);
-            return list.isEmpty();
-        });
-    }
-
-/*Jeśli zrobimy statystk (+2 pky) to removeDeadAnimals będzie zwracać liste  deadAnimals
-    public List<Animal> removeDeadAnimals() {
         List<Animal> deadAnimals = new ArrayList<>();
 
         animals.values().forEach(list -> {
@@ -88,8 +76,8 @@ public class DarwinMap {
 
         animals.values().removeIf(List::isEmpty);
 
-        return deadAnimals;
-    }*/
+        statistics.registerDeaths(deadAnimals);
+    }
 
     public void consumption() {
         Set<Vector2d> grassPositions = new HashSet<>(grasses.keySet());
@@ -134,62 +122,7 @@ public class DarwinMap {
     }
 
     public void growGrass() {
-        int plantsToGrow = config.initialPlants();
-
-        for (int i = 0; i < plantsToGrow; i++) {
-            plantOneGrass();
-        }
-    }
-
-    private void plantOneGrass() {
-        int width = config.width();
-        int height = config.height();
-
-        // Wyliczamy równik
-        int jungleHeight = (int) (height * config.jungleRatio() / 100.0);
-        int jungleLowerY = (height - jungleHeight) / 2;
-        int jungleUpperY = jungleLowerY + jungleHeight;
-
-        List<Vector2d> jungleFreeSpots = new ArrayList<>();
-        List<Vector2d> steppeFreeSpots = new ArrayList<>();
-
-        // Szukamy wolnych miejsc
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
-                Vector2d pos = new Vector2d(x, y);
-                if (!grasses.containsKey(pos)) {
-                    if (y >= jungleLowerY && y < jungleUpperY) {
-                        jungleFreeSpots.add(pos);
-                    } else {
-                        steppeFreeSpots.add(pos);
-                    }
-                }
-            }
-        }
-
-        Vector2d chosenPos = null;
-        // Zasada Pareto: 80% szans na dżunglę
-        boolean tryJungle = random.nextDouble() < 0.8;
-
-        if (tryJungle) {
-            if (!jungleFreeSpots.isEmpty()) {
-                chosenPos = jungleFreeSpots.get(random.nextInt(jungleFreeSpots.size()));
-            } else if (!steppeFreeSpots.isEmpty()) {
-                // jeśli dzungla jest pelna to sadzimy na stepie
-                chosenPos = steppeFreeSpots.get(random.nextInt(steppeFreeSpots.size()));
-            }
-        } else {
-            if (!steppeFreeSpots.isEmpty()) {
-                chosenPos = steppeFreeSpots.get(random.nextInt(steppeFreeSpots.size()));
-            } else if (!jungleFreeSpots.isEmpty()) {
-                // jesli step jest pelny to sadzimy w dzungli
-                chosenPos = jungleFreeSpots.get(random.nextInt(jungleFreeSpots.size()));
-            }
-        }
-
-        if (chosenPos != null) {
-            grasses.put(chosenPos, new Grass(chosenPos));
-        }
+        grassStrategy.growGrass(this);
     }
 
     // do FOMO
@@ -206,21 +139,11 @@ public class DarwinMap {
     }
 
     public boolean canMoveTo(Vector2d position) {
-        return position.getY() >= 0 && position.getY() < config.height();
+        return topology.canMoveTo(position);
     }
 
     public Vector2d normalizePosition(Vector2d position) {
-        int newX = position.getX();
-        int width = config.width();
-
-        if (newX < 0) {
-            newX = width - 1; // Przeskok z lewej na prawą
-        } else if (newX >= width) {
-            newX = 0;         // Przeskok z prawej na lewą
-        }
-
-        // Y się nie zmienia, bo ta metoda zakłada, że canMoveTo już przeszło
-        return new Vector2d(newX, position.getY());
+        return topology.normalizePosition(position);
     }
 
     public void mapChanged() {
@@ -249,5 +172,42 @@ public class DarwinMap {
 
     public Map<Vector2d, Grass> getGrasses() {
         return Collections.unmodifiableMap(grasses);
+    }
+
+    // STATYSTYKI
+
+    //liczba wszystkich zwierzkow
+    public int getAnimalCount() {
+        return statsCalculator.getAnimalCount(animals);
+    }
+
+    //lixzba wszytskich roślin
+    public int getGrassCount() {
+        return grasses.size();
+    }
+
+    //liczba wolnych pol
+    public int getFreeFieldsCount() {
+        return statsCalculator.getFreeFieldsCount(this);
+    }
+
+    //średni poziom energii dla żyjących zwierzaków
+    public double getAverageEnergy() {
+        return statsCalculator.getAverageEnergy(animals);
+    }
+
+    // średnia długość zycia
+    public double getAverageLifeSpan() {
+        return statistics.getAverageLifeSpan();
+    }
+
+    // średnia liczba dzieci
+    public double getAverageChildrenCount() {
+        return statsCalculator.getAverageChildrenCount(animals);
+    }
+
+    //najpopularniejszy genotyp
+    public String getMostPopularGenotype() {
+        return statsCalculator.getMostPopularGenotype(animals);
     }
 }
