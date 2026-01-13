@@ -1,4 +1,5 @@
 package darwin.model;
+import java.util.Arrays;
 import java.util.Random;
 
 public class Genotype {
@@ -7,7 +8,7 @@ public class Genotype {
     private final Random random = new Random();
 
     //konstruktor dla pierwszych zwierząt, które nie mają przodków
-    Genotype(int size){
+    public Genotype(int size){
         this.genes =  new int[size];
 
         //losowy generaotr genów
@@ -92,7 +93,22 @@ public class Genotype {
         return currentGeneIndex;
     }
 
+    //do wyświetlania statystyk
+    @Override
+    public String toString() {
+        return Arrays.toString(genes);
+    }
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Genotype genotype = (Genotype) o;
+        return Arrays.equals(genes, genotype.genes);
+    }
 
-
+    @Override
+    public int hashCode() {
+        return Arrays.hashCode(genes);
+    }
 }

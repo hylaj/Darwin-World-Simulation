@@ -4,6 +4,7 @@ public class SimulationEngine implements Runnable {
 
     private final DarwinMap map;
     private volatile boolean running = true;
+    private volatile boolean isPaused = false;
 
     public SimulationEngine(DarwinMap map) {
         this.map = map;
@@ -14,36 +15,45 @@ public class SimulationEngine implements Runnable {
         System.out.println("Start symulacji");
 
         while (running) {
-            // usuwanie martwych
-            map.removeDeadAnimals();
-            // ruch
-            map.moveAnimals();
-            // jedzenie
-            map.consumption();
-            // rozmnażanie
-            map.reproduction();
-            // wzrost trawy
-            map.growGrass();
+            // Jeśli NIE ma pauzy, wykonujemy logikę
+            if (!isPaused) {
 
-            map.mapChanged();
+                synchronized (map) {
+                    // usuwanie martwych
+                    map.removeDeadAnimals();
+                    // ruch
+                    map.moveAnimals();
+                    // jedzenie
+                    map.consumption();
+                    // rozmnażanie
+                    map.reproduction();
+                    // wzrost trawy
+                    map.growGrass();
+                }
+                map.mapChanged();
+            }
 
             try {
-                // opoźnienie symulacji
-                Thread.sleep(300);
+                Thread.sleep(3);
             } catch (InterruptedException e) {
-                System.out.println("Stop");
+                System.out.println("Wątek przerwany");
                 break;
             }
         }
+        System.out.println("Koniec symulacji");
     }
 
-    // dla przycisku STOP w GUI
+    // Metoda dla przycisku w GUI
+    public void onPauseClicked() {
+        this.isPaused = !this.isPaused;
+        System.out.println("Pauza: " + isPaused);
+    }
+
     public void stop() {
         this.running = false;
     }
 
-    // ew. jesli damy pauze w GUI
-    public void resume() {
-        this.running = true;
+    public boolean isPaused() {
+        return isPaused;
     }
 }
