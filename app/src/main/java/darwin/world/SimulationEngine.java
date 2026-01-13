@@ -34,7 +34,7 @@ public class SimulationEngine implements Runnable {
             }
 
             try {
-                Thread.sleep(3);
+                Thread.sleep(30);
             } catch (InterruptedException e) {
                 System.out.println("Wątek przerwany");
                 break;
