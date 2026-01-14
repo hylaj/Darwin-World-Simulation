@@ -18,6 +18,9 @@ public class GlobeTopology implements IMapTopology {
 
     @Override
     public Vector2d normalizePosition(Vector2d position) {
+        if (position.getY() < 0 || position.getY() >= height) {
+            throw new IllegalStateException("Błąd: Zwierzę wyszło poza kulę ziemską. Y=" + position.getY());
+        }
         int newX = position.getX();
 
         if (newX < 0) {

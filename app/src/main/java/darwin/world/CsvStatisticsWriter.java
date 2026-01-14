@@ -11,13 +11,12 @@ public class CsvStatisticsWriter implements IMapObserver {
 
     private final String filePath;
 
-    public CsvStatisticsWriter() {
+    public CsvStatisticsWriter() throws IOException {
         File statsDir = new File("stats");
 
         if (!statsDir.exists()) {
-            boolean created = statsDir.mkdir();
-            if (!created) {
-                System.err.println("Nie udało się utworzyć folderu 'stats'!");
+            if (!statsDir.mkdir()) {
+                throw new IOException("Nie udało się utworzyć katalogu 'stats'.");
             }
         }
 
