@@ -4,7 +4,7 @@ import darwin.world.SimulationConfig;
 import java.io.*;
 import java.util.Properties;
 
-public class PropertiesConfigRepository implements ConfigRepository {
+public class PropertiesConfigRepository implements IConfigRepository {
 
     // Używamy stałych, aby uniknąć literówek w kluczach pliku
     private static final String WIDTH = "width";
