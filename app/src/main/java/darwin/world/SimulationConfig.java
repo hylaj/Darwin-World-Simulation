@@ -1,6 +1,8 @@
 
 package darwin.world;
 
+import darwin.model.ValidationException;
+
 public record SimulationConfig(
         int width,
         int height,
@@ -67,7 +69,7 @@ public record SimulationConfig(
         public SimulationConfig build() {
             // DODAĆ TU WALIDACJĘ
             if (minMutations > maxMutations) {
-                throw new IllegalStateException("Min mutacji nie może być większe niż max");
+                throw new ValidationException("Min mutacji nie może być większe niż max");
             }
 
             return new SimulationConfig(

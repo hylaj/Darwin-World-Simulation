@@ -1,5 +1,6 @@
 package darwin.presenter;
 
+import darwin.model.ValidationException;
 import darwin.world.CsvStatisticsWriter;
 import darwin.world.DarwinMap;
 import darwin.world.SimulationConfig;
@@ -7,6 +8,7 @@ import darwin.world.SimulationEngine;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
@@ -34,7 +36,7 @@ public class StartMenuPresenter {
     @FXML private TextField fomoMaxDistanceField;
 
     @FXML
-    private void onStartClicked() throws IOException {
+    private void onStartClicked() {
         try {
             SimulationConfig config = SimulationConfig.builder()
                     .width(Integer.parseInt(widthField.getText()))
@@ -61,11 +63,21 @@ public class StartMenuPresenter {
             Stage menuStage = (Stage) widthField.getScene().getWindow();
             menuStage.close();
         } catch (NumberFormatException e){
-            System.out.println("Błąd: Wpisz poprawne liczby!");
+            showError("Błąd formatu", "Wpisz poprawne liczby!");
+
+        } catch (ValidationException e) {
+            showError("Błąd danych", e.getMessage());
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            showError("Błąd zapisu", "Nie można utworzyć pliku statystyk: " + e.getMessage());
+
         } catch (Exception e) {
             e.printStackTrace();
+            showError("Błąd krytyczny", "Wystąpił nieoczekiwany błąd: " + e.getMessage());
         }
     }
+
 
     private void startSimulationWindow(SimulationConfig config) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getClassLoader().getResource("simulation.fxml"));
@@ -103,4 +115,11 @@ public class StartMenuPresenter {
 
     }
 
+    private void showError(String title, String content) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
 }
