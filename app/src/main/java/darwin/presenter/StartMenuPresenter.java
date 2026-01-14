@@ -44,7 +44,8 @@ public class StartMenuPresenter {
     @FXML private ComboBox<String> presetComboBox;
     private final IConfigRepository configRepository = new PropertiesConfigRepository();
     private final PresetRegistry presetRegistry = new PresetRegistry();
-    private int simulationIdCounter = 1;
+  
+    private static int simulationId = 1;
 
     @FXML
     public void initialize() {
@@ -64,6 +65,7 @@ public class StartMenuPresenter {
             }
         });
     }
+    
 
     @FXML
     private void onStartClicked() {
@@ -93,7 +95,7 @@ public class StartMenuPresenter {
             Stage menuStage = (Stage) widthField.getScene().getWindow();
 
             // jesli chcemy miec mozliwosc uruchomienia kilku okien to nie mozemy zamykac menu
-            //menuStage.close();
+            menuStage.close();
 
 
         } catch (NumberFormatException e){
@@ -220,7 +222,7 @@ public class StartMenuPresenter {
         SimulationEngine engine = new SimulationEngine(map);
 
         // zapis do csv
-        map.addObserver(new CsvStatisticsWriter());
+        map.addObserver(new CsvStatisticsWriter(simulationId));
 
         // Konfiguracja prezentera
         SimulationPresenter presenter = loader.getController();
@@ -237,6 +239,7 @@ public class StartMenuPresenter {
         simulationStage.setScene(scene);
         simulationStage.setTitle("Darwin World");
 
+        simulationStage.setTitle("Darwin World - Symulacja #" + (simulationId++));
         // Zatrzymanie silnika przy zamknięciu okna
         simulationStage.setOnCloseRequest(e -> {
             engine.stop();

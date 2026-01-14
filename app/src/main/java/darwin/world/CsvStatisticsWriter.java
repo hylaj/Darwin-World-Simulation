@@ -11,7 +11,7 @@ public class CsvStatisticsWriter implements IMapObserver {
 
     private final String filePath;
 
-    public CsvStatisticsWriter() throws IOException {
+    public CsvStatisticsWriter(int simulationId) throws IOException {
         File statsDir = new File("stats");
 
         if (!statsDir.exists()) {
@@ -22,7 +22,7 @@ public class CsvStatisticsWriter implements IMapObserver {
 
         // generowanie nazwy pliku
         String timeStamp = new SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date());
-        String fileName = "stats-" + timeStamp + ".csv";
+        String fileName = "stats-" + timeStamp + "-sim" + simulationId + ".csv";
 
         File csvFile = new File(statsDir, fileName);
         this.filePath = csvFile.getPath();
