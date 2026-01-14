@@ -28,9 +28,7 @@ public class StartMenuPresenter {
     @FXML private TextField minMutationsField;
     @FXML private TextField maxMutationsField;
     @FXML private TextField genomeLengthField;
-
     @FXML private CheckBox isFomoVariantCheckbox;
-
     @FXML private TextField fomoRadiusField;
     @FXML private TextField fomoThresholdField;
     @FXML private TextField fomoMaxDistanceField;
@@ -38,46 +36,25 @@ public class StartMenuPresenter {
     @FXML
     private void onStartClicked() throws IOException {
         try {
-            int width = Integer.parseInt(widthField.getText());
-            int height = Integer.parseInt(heightField.getText());
-            int startEnergy = Integer.parseInt(startEnergyField.getText());
-            int moveEnergy = Integer.parseInt(moveEnergyField.getText());
-            int plantEnergy = Integer.parseInt(plantEnergyField.getText());
-            int jungleRatio = Integer.parseInt(jungleRatioField.getText());
-            int initialAnimals = Integer.parseInt(initialAnimalsField.getText());
-            int initialPlants = Integer.parseInt(initialPlantsField.getText());
-            int reproductionEnergy = Integer.parseInt(reproductionEnergyField.getText());
-            int reproductionCost = Integer.parseInt(reproductionCostField.getText());
-            int minMutations = Integer.parseInt(minMutationsField.getText());
-            int maxMutations = Integer.parseInt(maxMutationsField.getText());
-            int genomeLength = Integer.parseInt(genomeLengthField.getText());
-
-            boolean isFomoVariant = isFomoVariantCheckbox.isSelected();
-
-            int fomoRadius = Integer.parseInt(fomoRadiusField.getText());
-            int fomoThreshold = Integer.parseInt(fomoThresholdField.getText());
-            int fomoMaxDistance = Integer.parseInt(fomoMaxDistanceField.getText());
-
-            SimulationConfig config = new SimulationConfig(
-                    width,
-                    height,
-                    startEnergy,
-                    moveEnergy,
-                    plantEnergy,
-                    jungleRatio,
-                    initialAnimals,
-                    initialPlants,
-                    reproductionEnergy,
-                    reproductionCost,
-                    minMutations,
-                    maxMutations,
-                    genomeLength,
-                    isFomoVariant,
-                    fomoRadius,
-                    fomoThreshold,
-                    fomoMaxDistance
-            );
-
+            SimulationConfig config = SimulationConfig.builder()
+                    .width(Integer.parseInt(widthField.getText()))
+                    .height(Integer.parseInt(heightField.getText()))
+                    .startEnergy(Integer.parseInt(startEnergyField.getText()))
+                    .moveEnergy(Integer.parseInt(moveEnergyField.getText()))
+                    .plantEnergy(Integer.parseInt(plantEnergyField.getText()))
+                    .jungleRatio(Integer.parseInt(jungleRatioField.getText()))
+                    .initialAnimals(Integer.parseInt(initialAnimalsField.getText()))
+                    .initialPlants(Integer.parseInt(initialPlantsField.getText()))
+                    .reproductionEnergy(Integer.parseInt(reproductionEnergyField.getText()))
+                    .reproductionCost(Integer.parseInt(reproductionCostField.getText()))
+                    .minMutations(Integer.parseInt(minMutationsField.getText()))
+                    .maxMutations(Integer.parseInt(maxMutationsField.getText()))
+                    .genomeLength(Integer.parseInt(genomeLengthField.getText()))
+                    .isFomoVariant(isFomoVariantCheckbox.isSelected()) // Checkbox
+                    .fomoRadius(Integer.parseInt(fomoRadiusField.getText()))
+                    .fomoThreshold(Integer.parseInt(fomoThresholdField.getText()))
+                    .fomoMaxDistance(Integer.parseInt(fomoMaxDistanceField.getText()))
+                    .build();
 
             startSimulationWindow(config);
 
