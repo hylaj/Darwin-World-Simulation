@@ -23,16 +23,16 @@ public class DarwinApp extends Application {
 
         SimulationConfig config = new SimulationConfig(
                 100, 100,       // width, height
-                30,           // startEnergy
+                100,           // startEnergy
                 2,            // moveEnergy
-                10,           // plantEnergy
+                21,           // plantEnergy
                 20,           // jungleRatio
                 250,           // initialAnimals
-                200,            // initialPlants
+                100,            // initialPlants
                 50,           // reproductionEnergy
                 10,           // reproductionCost
                 0, 5, 4,
-                false, 0, 0, 0
+                false, 5, 5, 5
         );
 
         // inicjalizacja swiata

@@ -69,10 +69,9 @@ public class SimulationPresenter implements IMapObserver {
     @Override
     public void mapChanged(DarwinMap map) {
         Platform.runLater(() -> {
-            // Twoje istniejące metody:
             drawMap();
             updateStats();
-            dayCounter++; // Zwiększamy licznik dni
+            dayCounter++;
             
             if (map.getAnimalCount() == 0 && !isGameOver) {
                 isGameOver = true;
@@ -99,35 +98,61 @@ public class SimulationPresenter implements IMapObserver {
 
         double canvasW = mapCanvas.getWidth();
         double canvasH = mapCanvas.getHeight();
-        double cellW = canvasW / map.getConfig().width();
-        double cellH = canvasH / map.getConfig().height();
 
-        // tło - step
-        gc.setFill(Color.web("#ece6d8"));
+        // wymiar pojedynczego pola (zawsze kwadrat)
+        double possibleCellW = canvasW / map.getConfig().width();
+        double possibleCellH = canvasH / map.getConfig().height();
+        double cellSize = Math.min(possibleCellW, possibleCellH);
+
+        // przesunięcie żeby wyśrodkować mapę
+        double mapDisplayWidth = cellSize * map.getConfig().width();
+        double mapDisplayHeight = cellSize * map.getConfig().height();
+
+        double offsetX = (canvasW - mapDisplayWidth) / 2.0;
+        double offsetY = (canvasH - mapDisplayHeight) / 2.0;
+
+
+        // Ramka (tło canvasa)
+        gc.setFill(Color.rgb(43, 43, 43));
         gc.fillRect(0, 0, canvasW, canvasH);
 
-        // tło - dzungla
+        // step
+        gc.setFill(Color.web("#ece6d8"));
+        gc.fillRect(offsetX, offsetY, mapDisplayWidth, mapDisplayHeight);
+
+        // dżungla
         double jungleHeight = map.getConfig().height() * map.getConfig().jungleRatio() / 100.0;
-        double jungleY = (map.getConfig().height() - jungleHeight) / 2.0;
+        double jungleLowerY = (map.getConfig().height() - jungleHeight) / 2.0;
+
+        double junglePixelY = offsetY + (jungleLowerY * cellSize);
+        double junglePixelH = jungleHeight * cellSize;
 
         gc.setFill(Color.web("#c1d6b8"));
-        gc.fillRect(0, jungleY * cellH, canvasW, jungleHeight * cellH);
+        gc.fillRect(offsetX, junglePixelY, mapDisplayWidth, junglePixelH);
+
 
         synchronized (map) {
-
-            // rosliny
+            // rośliny
             gc.setFill(Color.web("#2e7d32"));
             for (Vector2d pos : map.getGrasses().keySet()) {
-                gc.fillRect(pos.getX() * cellW + 1, pos.getY() * cellH + 1, cellW - 2, cellH - 2);
+                // Najpierw obliczamy pozycję idealną (x, y)
+                double x = offsetX + pos.getX() * cellSize;
+                double y = offsetY + pos.getY() * cellSize;
+
+                // dodanie odstepu miedzy roslinami
+                gc.fillRect(x + 1, y + 1, cellSize - 2, cellSize - 2);
             }
 
             // zwierzaki
             for (List<Animal> animals : map.getAnimals().values()) {
                 if (!animals.isEmpty()) {
                     Animal animal = java.util.Collections.max(animals);
-
                     gc.setFill(getAnimalColor(animal));
-                    gc.fillOval(animal.getPosition().getX() * cellW, animal.getPosition().getY() * cellH, cellW, cellH);
+
+                    double x = offsetX + animal.getPosition().getX() * cellSize;
+                    double y = offsetY + animal.getPosition().getY() * cellSize;
+                    
+                    gc.fillOval(x, y, cellSize, cellSize);
                 }
             }
         }
