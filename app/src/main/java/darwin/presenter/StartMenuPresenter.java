@@ -36,6 +36,8 @@ public class StartMenuPresenter {
     @FXML private TextField fomoThresholdField;
     @FXML private TextField fomoMaxDistanceField;
 
+    private static int simulationId = 1;
+
     @FXML
     private void onStartClicked() {
         try {
@@ -64,7 +66,7 @@ public class StartMenuPresenter {
             Stage menuStage = (Stage) widthField.getScene().getWindow();
 
             // jesli chcemy miec mozliwosc uruchomienia kilku okien to nie mozemy zamykac menu
-            //menuStage.close();
+            menuStage.close();
 
 
         } catch (NumberFormatException e){
@@ -110,6 +112,7 @@ public class StartMenuPresenter {
         simulationStage.setScene(scene);
         simulationStage.setTitle("Darwin World");
 
+        simulationStage.setTitle("Darwin World - Symulacja #" + (simulationId++));
         // Zatrzymanie silnika przy zamknięciu okna
         simulationStage.setOnCloseRequest(e -> {
             engine.stop();

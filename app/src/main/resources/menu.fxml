@@ -63,7 +63,7 @@
         <Label text="Koszt rozmnażania:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
         <TextField fx:id="reproductionCostField" text="10" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
 
-        <Label text="Maks. mutacje:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+        <Label text="Min. mutacje:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
         <TextField fx:id="minMutationsField" text="0" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
 
         <Label text="Maks. mutacje:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
@@ -101,6 +101,5 @@
             <Insets top="30.0" />
         </VBox.margin>
     </Button>
-
 
 </VBox>
