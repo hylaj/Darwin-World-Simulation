@@ -95,7 +95,7 @@ public class StartMenuPresenter {
         SimulationEngine engine = new SimulationEngine(map);
 
         // zapis do csv
-        map.addObserver(new CsvStatisticsWriter());
+        map.addObserver(new CsvStatisticsWriter(simulationId));
 
         // Konfiguracja prezentera
         SimulationPresenter presenter = loader.getController();
