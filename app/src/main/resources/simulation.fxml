@@ -33,25 +33,21 @@
 
             <VBox spacing="5" style="-fx-background-color: #424242; -fx-background-radius: 8; -fx-padding: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 5, 0, 0, 2);">
                 <Label text="POPULACJA" style="-fx-text-fill: #81c784; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 0 0 5 0;"/>
-
                 <HBox>
                     <Label text="Liczba zwierząt:" style="-fx-text-fill: #bdbdbd;"/>
                     <Region HBox.hgrow="ALWAYS" />
                     <Label fx:id="statAnimalCount" text="0" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Monospaced';"/>
                 </HBox>
-
                 <HBox>
                     <Label text="Śr. energia:" style="-fx-text-fill: #bdbdbd;"/>
                     <Region HBox.hgrow="ALWAYS" />
                     <Label fx:id="statAvgEnergy" text="0" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Monospaced';"/>
                 </HBox>
-
                 <HBox>
                     <Label text="Śr. liczba dzieci:" style="-fx-text-fill: #bdbdbd;"/>
                     <Region HBox.hgrow="ALWAYS" />
                     <Label fx:id="statAvgChildren" text="0" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Monospaced';"/>
                 </HBox>
-
                 <HBox>
                     <Label text="Śr. długość życia:" style="-fx-text-fill: #bdbdbd;"/>
                     <Region HBox.hgrow="ALWAYS" />
@@ -61,13 +57,11 @@
 
             <VBox spacing="5" style="-fx-background-color: #424242; -fx-background-radius: 8; -fx-padding: 10; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.2), 5, 0, 0, 2);">
                 <Label text="ŚRODOWISKO" style="-fx-text-fill: #81c784; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 0 0 5 0;"/>
-
                 <HBox>
                     <Label text="Liczba roślin:" style="-fx-text-fill: #bdbdbd;"/>
                     <Region HBox.hgrow="ALWAYS" />
                     <Label fx:id="statPlantCount" text="0" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-family: 'Monospaced';"/>
                 </HBox>
-
                 <HBox>
                     <Label text="Wolne pola:" style="-fx-text-fill: #bdbdbd;"/>
                     <Region HBox.hgrow="ALWAYS" />
@@ -82,8 +76,16 @@
                        style="-fx-text-fill: #fff176; -fx-font-size: 11px; -fx-font-family: 'Monospaced';"/>
             </VBox>
 
-            <Region VBox.vgrow="ALWAYS" /> <Button fx:id="stopButton" text="PAUZA" maxWidth="Infinity"
-                                                   style="-fx-background-color: #388e3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 10; -fx-cursor: hand;"/>
+            <Region VBox.vgrow="ALWAYS" />
+
+            <VBox spacing="10">
+                <Button fx:id="stopButton" text="PAUZA" maxWidth="Infinity"
+                        style="-fx-background-color: #388e3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 12; -fx-cursor: hand; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1);"/>
+
+                <Button text="NOWA SYMULACJA" onAction="#onNewSimulationClicked" maxWidth="Infinity"
+                        style="-fx-background-color: #1976d2; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 12; -fx-cursor: hand; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 5, 0, 0, 1);"/>
+            </VBox>
+
         </VBox>
     </right>
 
