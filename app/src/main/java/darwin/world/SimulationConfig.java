@@ -23,6 +23,11 @@ public record SimulationConfig(
         int fomoMaxDistance
 ) {
 
+    private static final int MIN_MAP_SIZE = 5;
+    private static final int MAX_MAP_SIZE = 200;
+    private static final int MAX_ENERGY_VALUE = 1000;
+    private static final int MAX_GENOME_LENGTH = 100;
+
     public static Builder builder() {
         return new Builder();
     }
@@ -66,11 +71,55 @@ public record SimulationConfig(
         public Builder fomoMaxDistance(int fomoMaxDistance) { this.fomoMaxDistance = fomoMaxDistance; return this; }
 
 
-        public SimulationConfig build() {
-            // DODAĆ TU WALIDACJĘ
-            if (minMutations > maxMutations) {
-                throw new ValidationException("Min mutacji nie może być większe niż max");
+        private void validateRange(int value, int min, int max, String fieldName) {
+            if (value < min || value > max) {
+                throw new ValidationException(
+                        String.format("%s musi być w zakresie [%d, %d]. Podano: %d", fieldName, min, max, value)
+                );
             }
+        }
+
+        public SimulationConfig build() {
+
+
+            validateRange(width, MIN_MAP_SIZE, MAX_MAP_SIZE, "Szerokość mapy");
+            validateRange(height, MIN_MAP_SIZE, MAX_MAP_SIZE, "Wysokość mapy");
+
+            validateRange(jungleRatio, 0, 100, "Stosunek dżungli");
+
+            int mapArea = width * height;
+            validateRange(initialAnimals, 0, mapArea, "Liczba zwierząt");
+            validateRange(initialPlants, 0, mapArea, "Liczba roślin");
+
+            validateRange(startEnergy, 1, MAX_ENERGY_VALUE, "Energia startowa");
+            validateRange(moveEnergy, 0, 100, "Koszt ruchu");
+            validateRange(plantEnergy, 0, 100, "Energia z rośliny");
+            validateRange(reproductionEnergy, 1, MAX_ENERGY_VALUE, "Energia do rozmnażania");
+            validateRange(reproductionCost, 1, MAX_ENERGY_VALUE, "Koszt rozmnażania");
+
+            validateRange(genomeLength, 1, MAX_GENOME_LENGTH, "Długość genomu");
+            validateRange(minMutations, 0, genomeLength, "Minimalna liczba mutacji");
+            validateRange(maxMutations, 0, genomeLength, "Maksymalna liczba mutacji");
+
+            if (minMutations > maxMutations) {
+                throw new ValidationException("Min. mutacji nie może być większe niż max. mutacji ");
+            }
+
+            if (reproductionCost >= reproductionEnergy) {
+                throw new ValidationException("Koszt rozmnażania musi być mniejszy niż wymagana energia (inaczej rodzic umrze)");
+            }
+
+            if (isFomoVariant) {
+                // Promień nie może być większy niż cała mapa
+                int maxPossibleRadius = Math.max(width, height);
+                validateRange(fomoRadius, 1, maxPossibleRadius, "Promień FOMO");
+
+                // Próg nie może być większy niż początkowa liczba zwierząt
+                validateRange(fomoThreshold, 1, initialAnimals, "Próg FOMO");
+
+                validateRange(fomoMaxDistance, 1, maxPossibleRadius, "Maks. dystans FOMO");
+            }
+
 
             return new SimulationConfig(
                     width, height, startEnergy, moveEnergy, plantEnergy,
