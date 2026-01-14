@@ -14,28 +14,93 @@
 <VBox xmlns="http://javafx.com/javafx"
       xmlns:fx="http://javafx.com/fxml"
       alignment="CENTER"
-      fx:controller="darwin.presenter.StartMenuPresenter">
+      fx:controller="darwin.presenter.StartMenuPresenter"
+      style="-fx-background-color: #2b2b2b; -fx-font-family: 'Segoe UI', sans-serif;">
 
-    <Label text="Konfiguracja"/>
+    <padding>
+        <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
+    </padding>
 
-    <GridPane alignment="CENTER">
+    <Label text="Konfiguracja"
+           style="-fx-font-size: 24px; -fx-text-fill: white; -fx-font-weight: bold;">
+        <VBox.margin>
+            <Insets bottom="30.0" />
+        </VBox.margin>
+    </Label>
 
-        <Label text="Szerokość:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <TextField fx:id="widthField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+    <GridPane alignment="CENTER" hgap="35" vgap="10">
 
-        <Label text="Wysokość:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-        <TextField fx:id="heightField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 
-        <Label text="Liczba zwierząt:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
-        <TextField fx:id="initialAnimalsField" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <Label text="Szerokość:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <TextField fx:id="widthField" text="100" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-        <Label text="Wariant:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
-        <CheckBox fx:id="isFomoVariantCheckbox" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+        <Label text="Wysokość:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="heightField" text="100" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
+        <Label text="Energia startowa:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <TextField fx:id="startEnergyField" text="30" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+        <Label text="Koszt ruchu:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <TextField fx:id="moveEnergyField" text="2" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+        <Label text="Energia z rośliny:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+        <TextField fx:id="plantEnergyField" text="10" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+        <Label text="Stosunek dżungli:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+        <TextField fx:id="jungleRatioField" text="20" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+
+        <Label text="Liczba zwierząt:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+        <TextField fx:id="initialAnimalsField" text="250" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+
+        <Label text="Liczba roślin:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+        <TextField fx:id="initialPlantsField" text="200" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+
+
+
+        <Label text="Energia do rozmnażania:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+        <TextField fx:id="reproductionEnergyField" text="50" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+        <Label text="Koszt rozmnażania:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+        <TextField fx:id="reproductionCostField" text="10" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+
+        <Label text="Maks. mutacje:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+        <TextField fx:id="minMutationsField" text="0" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
+
+        <Label text="Maks. mutacje:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
+        <TextField fx:id="maxMutationsField" text="5" GridPane.columnIndex="3" GridPane.rowIndex="3"/>
+
+        <Label text="Długość genomu:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="4"/>
+        <TextField fx:id="genomeLengthField" text="5" GridPane.columnIndex="3" GridPane.rowIndex="4"/>
+
+        <Label text="Wariant:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="5"/>
+        <CheckBox fx:id="isFomoVariantCheckbox" text="Tryb FOMO"
+                  style="-fx-text-fill: #bdbdbd;"
+                  GridPane.columnIndex="3" GridPane.rowIndex="5"/>
+
+        <Label text="Promień FOMO:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="6"
+               disable="${!isFomoVariantCheckbox.selected}"/>
+        <TextField fx:id="fomoRadiusField" text="5" GridPane.columnIndex="3" GridPane.rowIndex="6"
+                   disable="${!isFomoVariantCheckbox.selected}"/>
+
+        <Label text="Próg FOMO:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="7"
+               disable="${!isFomoVariantCheckbox.selected}"/>
+        <TextField fx:id="fomoThresholdField" text="5" GridPane.columnIndex="3" GridPane.rowIndex="7"
+                   disable="${!isFomoVariantCheckbox.selected}"/>
+
+        <Label text="Maks. dystans FOMO:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="8"
+               disable="${!isFomoVariantCheckbox.selected}"/>
+        <TextField fx:id="fomoMaxDistanceField" text="10" GridPane.columnIndex="3" GridPane.rowIndex="8"
+                   disable="${!isFomoVariantCheckbox.selected}"/>
 
     </GridPane>
 
-    <Button text="START" onAction="#onStartClicked" />
+    <Button text="START" onAction="#onStartClicked"
+            style="-fx-background-color: #388e3c; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 10 30; -fx-cursor: hand;">
+
+        <VBox.margin>
+            <Insets top="30.0" />
+        </VBox.margin>
+    </Button>
 
 
 </VBox>
