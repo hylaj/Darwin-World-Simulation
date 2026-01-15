@@ -4,11 +4,13 @@ import darwin.model.WorldLifeCycle;
 public class SimulationEngine implements Runnable {
 
     private final DarwinMap map;
+    private final WorldLifeCycle lifeCycle;
     private volatile boolean running = true;
     private volatile boolean isPaused = false;
 
     public SimulationEngine(DarwinMap map) {
         this.map = map;
+        this.lifeCycle = new WorldLifeCycle();
     }
 
     @Override
@@ -22,15 +24,15 @@ public class SimulationEngine implements Runnable {
 
                     synchronized (map) {
                         // usuwanie martwych
-                        map.removeDeadAnimals();
+                        lifeCycle.runRemoveDead(map);
                         // ruch
-                        map.moveAnimals();
+                        lifeCycle.runMovement(map);
                         // jedzenie
-                        map.consumption();
+                        lifeCycle.runConsumption(map);
                         // rozmnażanie
-                        map.reproduction();
+                        lifeCycle.runReproduction(map);
                         // wzrost trawy
-                        map.growGrass();
+                        lifeCycle.runGrassGrowth(map);
                     }
                     map.mapChanged();
                 }

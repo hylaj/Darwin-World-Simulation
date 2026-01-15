@@ -7,6 +7,21 @@ public class WorldLifeCycle {
 
     private final ConflictResolver conflictResolver = new ConflictResolver();
 
+    public void runRemoveDead(DarwinMap map) {
+        map.removeDeadData();
+    }
+
+    public void runMovement(DarwinMap map) {
+        List<Animal> allAnimals = map.getAllAnimals();
+
+        map.clearAnimals();
+
+        for (Animal animal : allAnimals) {
+            animal.move(map);
+            map.place(animal);
+        }
+    }
+
     public void runConsumption(DarwinMap map) {
         Set<Vector2d> grassPositions = new HashSet<>(map.getGrasses().keySet());
 
@@ -50,7 +65,8 @@ public class WorldLifeCycle {
         }
     }
 
-    public void runRemoveDead(DarwinMap map) {
-        map.removeDeadInternal();
+    public void runGrassGrowth(DarwinMap map) {
+        // Delegujemy do strategii zapisanej w mapie (lub configu)
+        map.getGrassStrategy().growGrass(map);
     }
 }
