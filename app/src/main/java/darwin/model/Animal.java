@@ -6,9 +6,6 @@ import darwin.behaviour.IMoveStrategy;
 import darwin.world.DarwinMap;
 import darwin.world.SimulationConfig;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Animal implements Comparable<Animal>, IMapElement{
 
     private final SimulationConfig config;
@@ -125,7 +122,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
             return Integer.compare(this.childrenCount, other.childrenCount);
         }
 
-        return 0; // DO OBSŁUŻENIA w Map- jeżeli powyższe nie pozwala rozstrzygnąć, to wśród remisujących organizmów wybieramy losowo
+        return 0; // obsłużone w Map- jeżeli powyższe nie pozwala rozstrzygnąć, to wśród remisujących organizmów wybieramy losowo
 
     }
 
@@ -177,23 +174,6 @@ public class Animal implements Comparable<Animal>, IMapElement{
     public int getChildrenCount() {
         return childrenCount;
     }
-
-    /*public String getImageResource() {
-        return "animal.png";
-    }*/
-
-    /*public void addObserver(IPositionChangeObserver observer){
-        this.observers.add(observer);
-    }
-    public void removeObserver(IPositionChangeObserver observer){
-        this.observers.remove(observer);
-    }
-
-    private void positionChanged(Vector2d oldPosition, Vector2d newPosition){
-        for (IPositionChangeObserver observer : this.observers) {
-            observer.positionChanged(this, oldPosition, newPosition);
-        }
-    }*/
 
     public void rotate(int rotation) {
         this.orientation = this.orientation.rotate(rotation);
