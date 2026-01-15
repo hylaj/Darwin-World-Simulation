@@ -1,21 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.GridPane?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.control.CheckBox?>
-<?import javafx.scene.canvas.Canvas?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.Button?>
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx"
-      xmlns:fx="http://javafx.com/fxml"
-      alignment="CENTER"
-      fx:controller="darwin.presenter.StartMenuPresenter"
-      style="-fx-background-color: #2b2b2b; -fx-font-family: 'Segoe UI', sans-serif;">
+<VBox alignment="CENTER" spacing="10.0"
+      style="-fx-background-color: #2b2b2b; -fx-font-family: 'Segoe UI', sans-serif;"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="darwin.presenter.StartMenuPresenter">
 
     <padding>
         <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
@@ -24,13 +23,27 @@
     <Label text="Konfiguracja"
            style="-fx-font-size: 24px; -fx-text-fill: white; -fx-font-weight: bold;">
         <VBox.margin>
-            <Insets bottom="30.0" />
+            <Insets bottom="20.0" />
         </VBox.margin>
     </Label>
 
+    <HBox alignment="CENTER" spacing="15.0" style="-fx-background-color: #3b3b3b; -fx-background-radius: 5; -fx-padding: 10;">
+        <VBox.margin>
+            <Insets bottom="20.0" />
+        </VBox.margin>
+
+        <Label text="Preset:" style="-fx-text-fill: #bdbdbd;"/>
+        <ComboBox fx:id="presetComboBox" prefWidth="180.0" promptText="Wybierz ustawienia..."/>
+
+        <Region prefWidth="20.0" />
+
+        <Button text="Zapisz..." onAction="#onSaveConfigClicked"
+                                            style="-fx-background-color: #555; -fx-text-fill: white; -fx-cursor: hand;"/>
+        <Button text="Wczytaj..." onAction="#onLoadConfigClicked"
+                style="-fx-background-color: #555; -fx-text-fill: white; -fx-cursor: hand;"/>
+    </HBox>
+
     <GridPane alignment="CENTER" hgap="35" vgap="10">
-
-
         <Label text="Szerokość:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
         <TextField fx:id="widthField" text="100" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
@@ -56,7 +69,6 @@
         <TextField fx:id="initialPlantsField" text="200" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
 
 
-
         <Label text="Energia do rozmnażania:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
         <TextField fx:id="reproductionEnergyField" text="50" GridPane.columnIndex="3" GridPane.rowIndex="0"/>
 
@@ -73,33 +85,22 @@
         <TextField fx:id="genomeLengthField" text="5" GridPane.columnIndex="3" GridPane.rowIndex="4"/>
 
         <Label text="Wariant:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="5"/>
-        <CheckBox fx:id="isFomoVariantCheckbox" text="Tryb FOMO"
-                  style="-fx-text-fill: #bdbdbd;"
-                  GridPane.columnIndex="3" GridPane.rowIndex="5"/>
+        <CheckBox fx:id="isFomoVariantCheckbox" text="Tryb FOMO" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="3" GridPane.rowIndex="5"/>
 
-        <Label text="Promień FOMO:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="6"
-               disable="${!isFomoVariantCheckbox.selected}"/>
-        <TextField fx:id="fomoRadiusField" text="5" GridPane.columnIndex="3" GridPane.rowIndex="6"
-                   disable="${!isFomoVariantCheckbox.selected}"/>
+        <Label text="Promień FOMO:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="6" disable="${!isFomoVariantCheckbox.selected}"/>
+        <TextField fx:id="fomoRadiusField" text="5" GridPane.columnIndex="3" GridPane.rowIndex="6" disable="${!isFomoVariantCheckbox.selected}"/>
 
-        <Label text="Próg FOMO:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="7"
-               disable="${!isFomoVariantCheckbox.selected}"/>
-        <TextField fx:id="fomoThresholdField" text="5" GridPane.columnIndex="3" GridPane.rowIndex="7"
-                   disable="${!isFomoVariantCheckbox.selected}"/>
+        <Label text="Próg FOMO:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="7" disable="${!isFomoVariantCheckbox.selected}"/>
+        <TextField fx:id="fomoThresholdField" text="5" GridPane.columnIndex="3" GridPane.rowIndex="7" disable="${!isFomoVariantCheckbox.selected}"/>
 
-        <Label text="Maks. dystans FOMO:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="8"
-               disable="${!isFomoVariantCheckbox.selected}"/>
-        <TextField fx:id="fomoMaxDistanceField" text="10" GridPane.columnIndex="3" GridPane.rowIndex="8"
-                   disable="${!isFomoVariantCheckbox.selected}"/>
-
+        <Label text="Maks. dystans FOMO:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="8" disable="${!isFomoVariantCheckbox.selected}"/>
+        <TextField fx:id="fomoMaxDistanceField" text="10" GridPane.columnIndex="3" GridPane.rowIndex="8" disable="${!isFomoVariantCheckbox.selected}"/>
     </GridPane>
 
     <Button text="START" onAction="#onStartClicked"
             style="-fx-background-color: #388e3c; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-padding: 10 30; -fx-cursor: hand;">
-
         <VBox.margin>
             <Insets top="30.0" />
         </VBox.margin>
     </Button>
-
 </VBox>
