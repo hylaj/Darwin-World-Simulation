@@ -12,7 +12,9 @@ public class JungleGrassStrategy implements IGrassGrowthStrategy {
     @Override
     public void growGrass(DarwinMap map) {
         SimulationConfig config = map.getConfig();
-        int plantsToGrow = config.initialPlants();
+        int plantsToGrow = config.dailyPlantsGrow();
+
+        if (plantsToGrow <= 0) return;
 
         for (int i = 0; i < plantsToGrow; i++) {
             plantOneGrass(map, config);

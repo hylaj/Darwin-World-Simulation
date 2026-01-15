@@ -1,0 +1,13 @@
+package darwin.model;
+
+import java.util.*;
+
+public class ConflictResolver {
+    public List<Animal> sortAndShuffle(List<Animal> animals) {
+        if (animals == null || animals.isEmpty()) return new ArrayList<>();
+        List<Animal> copy = new ArrayList<>(animals);
+        Collections.shuffle(copy);
+        copy.sort(Comparator.reverseOrder());
+        return copy;
+    }
+}

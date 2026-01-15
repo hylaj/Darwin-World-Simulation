@@ -1,4 +1,5 @@
 package darwin.world;
+import darwin.model.WorldLifeCycle;
 
 public class SimulationEngine implements Runnable {
 

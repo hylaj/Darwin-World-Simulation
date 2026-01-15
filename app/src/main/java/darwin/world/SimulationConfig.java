@@ -12,6 +12,7 @@ public record SimulationConfig(
         int jungleRatio,
         int initialAnimals,
         int initialPlants,
+        int dailyPlantsGrow,
         int reproductionEnergy,// próg energii potrzebny do rozmnażania
         int reproductionCost,// koszt stworzenia potomka
         int minMutations,
@@ -40,7 +41,8 @@ public record SimulationConfig(
         private int plantEnergy = 10;
         private int jungleRatio = 20;
         private int initialAnimals = 15;
-        private int initialPlants = 25;
+        private int initialPlants = 250;
+        private int dailyPlantsGrow = 50;
         private int reproductionEnergy = 50;
         private int reproductionCost = 10;
         private int minMutations = 0;
@@ -60,6 +62,7 @@ public record SimulationConfig(
         public Builder jungleRatio(int jungleRatio) { this.jungleRatio = jungleRatio; return this; }
         public Builder initialAnimals(int initialAnimals) { this.initialAnimals = initialAnimals; return this; }
         public Builder initialPlants(int initialPlants) { this.initialPlants = initialPlants; return this; }
+        public Builder dailyPlantsGrow(int dailyPlantsGrow) {this.dailyPlantsGrow = dailyPlantsGrow; return this;}
         public Builder reproductionEnergy(int reproductionEnergy) { this.reproductionEnergy = reproductionEnergy; return this; }
         public Builder reproductionCost(int reproductionCost) { this.reproductionCost = reproductionCost; return this; }
         public Builder minMutations(int minMutations) { this.minMutations = minMutations; return this; }
@@ -90,6 +93,7 @@ public record SimulationConfig(
             int mapArea = width * height;
             validateRange(initialAnimals, 0, mapArea, "Liczba zwierząt");
             validateRange(initialPlants, 0, mapArea, "Liczba roślin");
+            validateRange(dailyPlantsGrow, 0, mapArea, "Rośliny na dzień");
 
             validateRange(startEnergy, 1, MAX_ENERGY_VALUE, "Energia startowa");
             validateRange(moveEnergy, 0, 100, "Koszt ruchu");
@@ -123,7 +127,7 @@ public record SimulationConfig(
 
             return new SimulationConfig(
                     width, height, startEnergy, moveEnergy, plantEnergy,
-                    jungleRatio, initialAnimals, initialPlants,
+                    jungleRatio, initialAnimals, initialPlants, dailyPlantsGrow,
                     reproductionEnergy, reproductionCost,
                     minMutations, maxMutations, genomeLength,
                     isFomoVariant, fomoRadius, fomoThreshold, fomoMaxDistance
