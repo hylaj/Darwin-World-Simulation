@@ -66,8 +66,10 @@
         <TextField fx:id="initialAnimalsField" text="250" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
 
         <Label text="Liczba roślin:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
-        <TextField fx:id="initialPlantsField" text="200" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+        <TextField fx:id="initialPlantsField" text="250" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
 
+        <Label text="Rośliny na dzień:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+        <TextField fx:id="dailyPlantsGrowField" text="50" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
 
         <Label text="Energia do rozmnażania:" style="-fx-text-fill: #bdbdbd;" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
         <TextField fx:id="reproductionEnergyField" text="50" GridPane.columnIndex="3" GridPane.rowIndex="0"/>

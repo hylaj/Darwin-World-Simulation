@@ -15,6 +15,7 @@ public class PropertiesConfigRepository implements IConfigRepository {
     private static final String JUNGLE_RATIO = "jungleRatio";
     private static final String INITIAL_ANIMALS = "initialAnimals";
     private static final String INITIAL_PLANTS = "initialPlants";
+    private static final String DAILY_PLANTS = "dailyPlantsGrow";
     private static final String REPRODUCTION_ENERGY = "reproductionEnergy";
     private static final String REPRODUCTION_COST = "reproductionCost";
     private static final String MIN_MUTATIONS = "minMutations";
@@ -37,6 +38,7 @@ public class PropertiesConfigRepository implements IConfigRepository {
         props.setProperty(JUNGLE_RATIO, String.valueOf(config.jungleRatio()));
         props.setProperty(INITIAL_ANIMALS, String.valueOf(config.initialAnimals()));
         props.setProperty(INITIAL_PLANTS, String.valueOf(config.initialPlants()));
+        props.setProperty(DAILY_PLANTS, String.valueOf(config.dailyPlantsGrow()));
         props.setProperty(REPRODUCTION_ENERGY, String.valueOf(config.reproductionEnergy()));
         props.setProperty(REPRODUCTION_COST, String.valueOf(config.reproductionCost()));
         props.setProperty(MIN_MUTATIONS, String.valueOf(config.minMutations()));
@@ -68,7 +70,8 @@ public class PropertiesConfigRepository implements IConfigRepository {
                 .plantEnergy(parseInt(props, PLANT_ENERGY, 10))
                 .jungleRatio(parseInt(props, JUNGLE_RATIO, 20))
                 .initialAnimals(parseInt(props, INITIAL_ANIMALS, 15))
-                .initialPlants(parseInt(props, INITIAL_PLANTS, 25))
+                .initialPlants(parseInt(props, INITIAL_PLANTS, 250))
+                .dailyPlantsGrow(parseInt(props, DAILY_PLANTS, 50))
                 .reproductionEnergy(parseInt(props, REPRODUCTION_ENERGY, 50))
                 .reproductionCost(parseInt(props, REPRODUCTION_COST, 10))
                 .minMutations(parseInt(props, MIN_MUTATIONS, 0))
