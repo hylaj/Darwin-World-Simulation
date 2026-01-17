@@ -28,8 +28,9 @@ public class MapRenderer {
         double height = canvas.getHeight();
 
         double cellSize = calculateCellSize(map, width, height);
-        double offsetX = (width - (cellSize * map.getConfig().width())) / 2.0;
-        double offsetY = (height - (cellSize * map.getConfig().height())) / 2.0;
+        // ZMIANA: map.getWidth() zamiast map.getConfig().width()
+        double offsetX = (width - (cellSize * map.getWidth())) / 2.0;
+        double offsetY = (height - (cellSize * map.getHeight())) / 2.0;
 
         drawBackground(gc, map, width, height, offsetX, offsetY, cellSize);
 
@@ -40,8 +41,9 @@ public class MapRenderer {
     }
 
     private double calculateCellSize(DarwinMap map, double w, double h) {
-        double cellW = w / map.getConfig().width();
-        double cellH = h / map.getConfig().height();
+        // ZMIANA: Użycie metod delegujących (Demeter)
+        double cellW = w / map.getWidth();
+        double cellH = h / map.getHeight();
         return Math.min(cellW, cellH);
     }
 
@@ -50,16 +52,17 @@ public class MapRenderer {
         gc.setFill(BACK_COLOR);
         gc.fillRect(0, 0, w, h);
 
+        // ZMIANA: Użycie metod delegujących (Demeter)
         // Step
         gc.setFill(STEPPE_COLOR);
-        gc.fillRect(offX, offY, map.getConfig().width() * size, map.getConfig().height() * size);
+        gc.fillRect(offX, offY, map.getWidth() * size, map.getHeight() * size);
 
         // Dżungla
-        double jungleH = map.getConfig().height() * map.getConfig().jungleRatio() / 100.0;
-        double jungleY = offY + ((map.getConfig().height() - jungleH) / 2.0) * size;
+        double jungleH = map.getHeight() * map.getJungleRatio() / 100.0;
+        double jungleY = offY + ((map.getHeight() - jungleH) / 2.0) * size;
 
         gc.setFill(JUNGLE_COLOR);
-        gc.fillRect(offX, jungleY, map.getConfig().width() * size, jungleH * size);
+        gc.fillRect(offX, jungleY, map.getWidth() * size, jungleH * size);
     }
 
     private void drawPlants(GraphicsContext gc, DarwinMap map, double offX, double offY, double size) {
@@ -76,7 +79,9 @@ public class MapRenderer {
 
             // Wybieramy najsilniejszego do narysowania
             Animal animal = java.util.Collections.max(animals);
-            gc.setFill(calculateAnimalColor(animal, map.getConfig().startEnergy()));
+
+            // ZMIANA: map.getStartEnergy() zamiast map.getConfig().startEnergy()
+            gc.setFill(calculateAnimalColor(animal, map.getStartEnergy()));
 
             gc.fillOval(offX + animal.getPosition().getX() * size,
                     offY + animal.getPosition().getY() * size,

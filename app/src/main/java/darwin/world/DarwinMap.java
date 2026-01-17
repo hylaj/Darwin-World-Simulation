@@ -134,4 +134,10 @@ public class DarwinMap {
     public double getAverageLifeSpan() { return statistics.getAverageLifeSpan(); }
     public double getAverageChildrenCount() { return statsCalculator.getAverageChildrenCount(animals); }
     public String getMostPopularGenotype() { return statsCalculator.getMostPopularGenotype(animals); }
+    //  Implementacja Prawa Demeter
+    public int getWidth() { return config.width(); }
+    public int getHeight() { return config.height(); }
+    public int getJungleRatio() { return config.jungleRatio(); }
+    public int getDailyPlantsGrow() { return config.dailyPlantsGrow(); }
+    public int getStartEnergy() { return config.startEnergy(); }
 }

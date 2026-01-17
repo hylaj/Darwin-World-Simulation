@@ -33,12 +33,16 @@ public class Animal implements Comparable<Animal>, IMapElement{
         this.config = P1.config;
         this.position = P1.position;
         this.energy = energyFromP1 + energyFromP2;
+
+        // ZMIANA: Przekazujemy nową instancję RandomMutationStrategy do konstruktora Genotype
         this.genotype = new Genotype(
                 P1.genotype,
                 P2.genotype,
                 P1.energy,
                 P2.energy,
-                config.minMutations(),config.maxMutations()
+                config.minMutations(),
+                config.maxMutations(),
+                new RandomMutationStrategy() // <-- Wstrzyknięcie strategii
         );
         this.orientation = MapDirection.random();
         this.moveStrategy = createMoveStrategy();

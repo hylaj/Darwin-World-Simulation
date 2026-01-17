@@ -11,22 +11,24 @@ public class JungleGrassStrategy implements IGrassGrowthStrategy {
 
     @Override
     public void growGrass(DarwinMap map) {
-        SimulationConfig config = map.getConfig();
-        int plantsToGrow = config.dailyPlantsGrow();
+        // ZMIANA: Używamy metody map.getDailyPlantsGrow() zamiast wyciągać config
+        int plantsToGrow = map.getDailyPlantsGrow();
 
         if (plantsToGrow <= 0) return;
 
         for (int i = 0; i < plantsToGrow; i++) {
-            plantOneGrass(map, config);
+            plantOneGrass(map);
         }
     }
 
-    private void plantOneGrass(DarwinMap map, SimulationConfig config) {
-        int width = config.width();
-        int height = config.height();
+    // ZMIANA: Usunięto parametr config z metody
+    private void plantOneGrass(DarwinMap map) {
+        // ZMIANA: Używamy metod delegujących mapy
+        int width = map.getWidth();
+        int height = map.getHeight();
 
         // Wyliczamy równik
-        int jungleHeight = (int) (height * config.jungleRatio() / 100.0);
+        int jungleHeight = (int) (height * map.getJungleRatio() / 100.0);
         int jungleLowerY = (height - jungleHeight) / 2;
         int jungleUpperY = jungleLowerY + jungleHeight;
 
