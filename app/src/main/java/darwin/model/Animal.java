@@ -158,7 +158,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
         this.orientation = orientation;
     }
 
-    // Mozliwe, że przyda się później
+
     public int getEnergy() {
         return energy;
     }

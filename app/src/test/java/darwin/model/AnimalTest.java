@@ -2,9 +2,89 @@ package darwin.model;
 
 import darwin.world.SimulationConfig;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class AnimalTest {
+
+
+    @Test
+    void shouldInheritGenesInProportionToEnergy() {
+        // --- GIVEN ---
+        int genomeLength = 8;
+        int strongEnergy = 150;
+        int weakEnergy = 50; // Suma 200 -> Proporcje 75% / 25%
+
+        // Mock strategii mutacji (pusta) - wyłączamy mutacje, by testować czyste dziedziczenie
+        IMutationStrategy noMutations = (genes, min, max) -> {};
+
+        // Tworzymy rodziców
+        Genotype strongParent = new Genotype(genomeLength);
+        Genotype weakParent = new Genotype(genomeLength);
+
+        // --- WHEN ---
+        Genotype child = new Genotype(
+                strongParent, weakParent,
+                strongEnergy, weakEnergy,
+                0, 0,
+                noMutations
+        );
+
+        // --- THEN ---
+        int splitPoint = (strongEnergy * genomeLength) / (strongEnergy + weakEnergy); // 6
+        int[] childGenes = child.getGenes();
+        int[] strongGenes = strongParent.getGenes();
+        int[] weakGenes = weakParent.getGenes();
+
+        // Wariant 1: Silniejszy z lewej
+        int[] expectedLeft = spliceGenes(strongGenes, weakGenes, splitPoint);
+        // Wariant 2: Silniejszy z prawej (Słabszy daje lewą część = length - splitPoint)
+        int[] expectedRight = spliceGenes(weakGenes, strongGenes, genomeLength - splitPoint);
+
+        assertTrue(Arrays.equals(childGenes, expectedLeft) || Arrays.equals(childGenes, expectedRight),
+                () -> "Błąd dziedziczenia.\n" +
+                        "Oczekiwano L: " + Arrays.toString(expectedLeft) + "\n" +
+                        "LUB P:        " + Arrays.toString(expectedRight) + "\n" +
+                        "Otrzymano:    " + Arrays.toString(childGenes));
+    }
+
+    @Test
+    void shouldSplitGenesEvenlyWhenParentsHaveEqualEnergy() {
+        // --- GIVEN ---
+        int genomeLength = 10;
+        int energy = 50; // Równa energia
+        IMutationStrategy noMutations = (genes, min, max) -> {};
+
+        Genotype p1 = new Genotype(genomeLength);
+        Genotype p2 = new Genotype(genomeLength);
+
+        // --- WHEN ---
+        Genotype child = new Genotype(p1, p2, energy, energy, 0, 0, noMutations);
+
+        // --- THEN ---
+        int splitPoint = genomeLength / 2; // 5
+        int[] childGenes = child.getGenes();
+        int[] genesP1 = p1.getGenes();
+        int[] genesP2 = p2.getGenes();
+
+        int[] expectedV1 = spliceGenes(genesP1, genesP2, splitPoint);
+        int[] expectedV2 = spliceGenes(genesP2, genesP1, splitPoint);
+
+        assertTrue(Arrays.equals(childGenes, expectedV1) || Arrays.equals(childGenes, expectedV2),
+                () -> "Przy równej energii podział powinien być równy.\n" +
+                        "Otrzymano: " + Arrays.toString(childGenes));
+    }
+
+    // --- Metoda pomocnicze ---
+
+    private int[] spliceGenes(int[] leftSource, int[] rightSource, int splitIndex) {
+        int[] result = new int[leftSource.length];
+        System.arraycopy(leftSource, 0, result, 0, splitIndex);
+        System.arraycopy(rightSource, splitIndex, result, splitIndex, leftSource.length - splitIndex);
+        return result;
+    }
 
     // Test sprawdza PRIORYTET 1: Zwierzę z większą energią wygrywa w compareTo
     @Test
