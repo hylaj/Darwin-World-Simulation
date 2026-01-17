@@ -12,7 +12,8 @@ public class MapStatisticsCalculator {
     }
 
     public int getFreeFieldsCount(DarwinMap map) {
-        int totalFields = map.getConfig().width() * map.getConfig().height();
+        // ZMIANA: Użycie map.getWidth() i map.getHeight() zgodnie z Prawem Demeter
+        int totalFields = map.getWidth() * map.getHeight();
         Set<Vector2d> occupied = new HashSet<>(map.getGrasses().keySet());
         occupied.addAll(map.getAnimals().keySet());
         return totalFields - occupied.size();
