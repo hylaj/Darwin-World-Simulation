@@ -17,10 +17,10 @@ Aplikacja umożliwia:
 
 ## Architektura i Wykorzystane Wzorce Projektowe
 
-Projekt został zaprojektowany zgodnie z zasadami **SOLID** oraz **Clean Code**. Poniżej znajduje się lista zastosowanych wzorców projektowych wraz z miejscem ich użycia:
+Poniżej znajduje się lista zastosowanych wzorców projektowych wraz z miejscem ich użycia:
 
 ### 1. Strategia (Strategy)
-Wzorzec ten został użyty najszerzej, aby umożliwić łatwą wymianę algorytmów bez modyfikacji kodu klas domenowych.
+Wzorzec ten został użyty, aby umożliwić łatwą wymianę algorytmów bez modyfikacji kodu klas domenowych.
 - **Ruch zwierząt:** Interfejs `IMoveStrategy`.
   - `BasicMoveStrategy` - standardowy ruch oparty na genach.
   - `FomoMoveStrategy` - ruch w kierunku tłumu (wariant FOMO).
@@ -48,7 +48,7 @@ Użyty do oddzielenia logiki symulacji od warstwy prezentacji i zapisu danych. S
 - *Gdzie:* Klasa `DarwinMap` posiada listę obserwatorów i powiadamia ich metodą `mapChanged()`.
 
 ### 4. Budowniczy (Builder)
-Użyty do tworzenia skomplikowanego obiektu konfiguracyjnego, który posiada wiele parametrów (ponad 15) i wymaga walidacji spójności danych.
+Użyty do tworzenia skomplikowanego obiektu konfiguracyjnego, który posiada wiele parametrów i wymaga walidacji spójności danych.
 - **Konfiguracja:** Klasa `SimulationConfig.Builder`. Pozwala na czytelne tworzenie konfiguracji (np. `.width(100).height(100)...`) i sprawdza poprawność (np. czy koszt rozmnażania nie jest wyższy niż energia).
 - *Gdzie:* Klasa `SimulationConfig` (metoda statyczna `builder()`).
 
@@ -65,16 +65,6 @@ Podział aplikacji na warstwy:
 
 ## Uruchomienie
 
-1. Wymagania: Java 17+ oraz Gradle/Maven.
+1. Wymagania: Java 17+ oraz Gradle.
 2. Sklonuj repozytorium.
 3. Uruchom klasę `darwin.Main`.
-
-## Kluczowe Parametry Konfiguracji
-
-- **Wymiary mapy:** Szerokość i wysokość świata.
-- **Wariant dżungli:** Określa procent mapy stanowiący uprzywilejowany obszar wzrostu roślin (równik).
-- **Genotyp:** Długość kodu genetycznego zwierzęcia (domyślnie 5-10 genów).
-- **Mutacje:** Minimalna i maksymalna liczba genów, które ulegną zmianie u potomka.
-- **Wariant FOMO:** Specjalny tryb, w którym zwierzęta ignorują jedzenie, by podążać za tłumem (parametry: promień wzroku, próg liczebności tłumu).
-
-
