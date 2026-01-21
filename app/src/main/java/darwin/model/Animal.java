@@ -34,7 +34,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
         this.position = P1.position;
         this.energy = energyFromP1 + energyFromP2;
 
-        // ZMIANA: Przekazujemy nową instancję RandomMutationStrategy do konstruktora Genotype
+        // Przekazujemy nową instancję RandomMutationStrategy do konstruktora Genotype
         this.genotype = new Genotype(
                 P1.genotype,
                 P2.genotype,
@@ -111,17 +111,17 @@ public class Animal implements Comparable<Animal>, IMapElement{
 
 
     public int compareTo(Animal other){
-        // 1. Priorytet: Energia
+        // 1. Energia
         if (this.energy != other.energy) {
             return Integer.compare(this.energy, other.energy);
         }
 
-        // 2. Priorytet: Wiek
+        // 2. Wiek
         if (this.age != other.age) {
             return Integer.compare(this.age, other.age);
         }
 
-        // 3. Priorytet: Liczba dzieci
+        // 3. Liczba dzieci
         if (this.childrenCount != other.childrenCount) {
             return Integer.compare(this.childrenCount, other.childrenCount);
         }
@@ -144,7 +144,6 @@ public class Animal implements Comparable<Animal>, IMapElement{
 
 
     // gettery i settery
-    // Potrzebne dla DarwinMap do obsługi granic i rysowania
 
     public Vector2d getPosition() {
         return position;

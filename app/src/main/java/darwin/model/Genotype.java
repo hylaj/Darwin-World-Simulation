@@ -21,7 +21,6 @@ public class Genotype {
     }
 
     //konstruktor dla potomnych zwierząt
-    // ZMIANA: Dodano parametr IMutationStrategy mutationStrategy
     Genotype(Genotype p1, Genotype p2, int energyP1, int energyP2, int minMutations, int maxMutations, IMutationStrategy mutationStrategy){
         int size = p1.genes.length;
         this.genes = new int[size];
@@ -58,8 +57,7 @@ public class Genotype {
             System.arraycopy(strongerGenotype.genes, qtyGenesFromWeaker, this.genes, qtyGenesFromWeaker, qtyGenesFromStronger);
         }
 
-        // ZMIANA: Zamiast pętli while tutaj, delegujemy zadanie do strategii
-        // Mutacje - losowanie ile genów zostanie zmutowanych... (logika przeniesiona do strategii)
+        //  delegujemy zadanie do strategii
         mutationStrategy.mutate(this.genes, minMutations, maxMutations);
 
         //losowanie pierwszego genu od którego zwierzak zacznie życie
@@ -75,12 +73,10 @@ public class Genotype {
     }
 
 
-    // MOŻE SIĘ PRZYDAĆ? Ew. usuniemy
     public int[] getGenes(){
         return genes;
     }
 
-    // MOŻE SIĘ PRZYDAĆ? Ew. usuniemy
     public int getCurrentGeneIndex(){
         return currentGeneIndex;
     }

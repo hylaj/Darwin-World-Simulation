@@ -11,7 +11,6 @@ public class JungleGrassStrategy implements IGrassGrowthStrategy {
 
     @Override
     public void growGrass(DarwinMap map) {
-        // ZMIANA: Używamy metody map.getDailyPlantsGrow() zamiast wyciągać config
         int plantsToGrow = map.getDailyPlantsGrow();
 
         if (plantsToGrow <= 0) return;
@@ -21,13 +20,11 @@ public class JungleGrassStrategy implements IGrassGrowthStrategy {
         }
     }
 
-    // ZMIANA: Usunięto parametr config z metody
     private void plantOneGrass(DarwinMap map) {
-        // ZMIANA: Używamy metod delegujących mapy
         int width = map.getWidth();
         int height = map.getHeight();
 
-        // Wyliczamy równik
+        // równik
         int jungleHeight = (int) (height * map.getJungleRatio() / 100.0);
         int jungleLowerY = (height - jungleHeight) / 2;
         int jungleUpperY = jungleLowerY + jungleHeight;
@@ -35,11 +32,9 @@ public class JungleGrassStrategy implements IGrassGrowthStrategy {
         List<Vector2d> jungleFreeSpots = new ArrayList<>();
         List<Vector2d> steppeFreeSpots = new ArrayList<>();
 
-        // Szukamy wolnych miejsc
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
                 Vector2d pos = new Vector2d(x, y);
-                // Sprawdzamy czy trawa już tam jest (używamy gettera z mapy)
                 if (!map.getGrasses().containsKey(pos)) {
                     if (y >= jungleLowerY && y < jungleUpperY) {
                         jungleFreeSpots.add(pos);

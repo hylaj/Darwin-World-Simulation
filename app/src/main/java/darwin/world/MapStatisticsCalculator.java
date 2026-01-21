@@ -12,18 +12,18 @@ public class MapStatisticsCalculator {
     }
 
     public int getFreeFieldsCount(DarwinMap map) {
-        // ZMIANA: Użycie map.getWidth() i map.getHeight() zgodnie z Prawem Demeter
         int totalFields = map.getWidth() * map.getHeight();
-        Set<Vector2d> occupied = new HashSet<>(map.getGrasses().keySet());
+        Set<Vector2d> occupied = new HashSet<>(map.getGrasses().keySet());// set = unikalne zliczanie pol
         occupied.addAll(map.getAnimals().keySet());
         return totalFields - occupied.size();
     }
 
     public double getAverageEnergy(Map<Vector2d, List<Animal>> animals) {
         return animals.values().stream()
-                .flatMap(List::stream)
+                .flatMap(List::stream)    //flatMap pozwala iterować po wszystkich zwierzętach ignorując podział na pola
                 .mapToInt(Animal::getEnergy)
-                .average().orElse(0.0);
+                .average()
+                .orElse(0.0); // zabezpieczenie przed dzieleniem przez 0 (pusta mapa)
     }
 
     public double getAverageChildrenCount(Map<Vector2d, List<Animal>> animals) {
@@ -34,12 +34,13 @@ public class MapStatisticsCalculator {
     }
 
     public String getMostPopularGenotype(Map<Vector2d, List<Animal>> animals) {
+        // To jest najbardziej złożony Stream w projekcie.
         return animals.values().stream()
                 .flatMap(List::stream)
-                .collect(Collectors.groupingBy(Animal::getGenotype, Collectors.counting()))
+                .collect(Collectors.groupingBy(Animal::getGenotype, Collectors.counting()))  // Klucz=Genotyp, wartosc=liczbaWystapien
                 .entrySet().stream()
-                .max(Map.Entry.comparingByValue()) // Szukamy tego z największą liczbą wystąpień
-                .map(entry -> entry.getKey().toString()) // Zamieniamy na tekst (dzięki metodzie toString w Genotype)
-                .orElse("-"); // Jeśli brak zwierząt
+                .max(Map.Entry.comparingByValue())
+                .map(entry -> entry.getKey().toString())
+                .orElse("-");                                                                // "-" jeśli nie ma zwierząt
     }
 }

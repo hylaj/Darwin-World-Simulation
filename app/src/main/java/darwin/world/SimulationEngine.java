@@ -19,7 +19,6 @@ public class SimulationEngine implements Runnable {
         try {
 
             while (running) {
-                // Jeśli NIE ma pauzy, wykonujemy logikę
                 if (!isPaused) {
 
                     synchronized (map) {

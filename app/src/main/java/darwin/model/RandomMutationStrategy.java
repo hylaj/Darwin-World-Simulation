@@ -10,7 +10,7 @@ public class RandomMutationStrategy implements IMutationStrategy {
     public void mutate(int[] genes, int minMutations, int maxMutations) {
         int size = genes.length;
 
-        //Mutacje - losowanie ile genów zostanie zmutowanych, które geny zostaną zmutowane i jakie będą nowe wartości
+        //Mutacje - losowanie ile genów zostanie zmutowanych które geny zostaną zmutowane i jakie będą nowe wartości
 
         int mutationCount = random.nextInt(minMutations, maxMutations + 1);
         for (int i = 0; i < mutationCount; i++){
