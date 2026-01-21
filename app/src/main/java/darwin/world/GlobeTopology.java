@@ -29,7 +29,6 @@ public class GlobeTopology implements IMapTopology {
             newX = 0;         // Przeskok z prawej na lewą
         }
 
-        // Y się nie zmienia, bo ta metoda zakłada, że canMoveTo już przeszło
         return new Vector2d(newX, position.getY());
     }
 }

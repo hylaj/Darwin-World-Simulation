@@ -52,7 +52,6 @@ public class MapRenderer {
         gc.setFill(BACK_COLOR);
         gc.fillRect(0, 0, w, h);
 
-        // ZMIANA: Użycie metod delegujących (Demeter)
         // Step
         gc.setFill(STEPPE_COLOR);
         gc.fillRect(offX, offY, map.getWidth() * size, map.getHeight() * size);
@@ -68,7 +67,7 @@ public class MapRenderer {
     private void drawPlants(GraphicsContext gc, DarwinMap map, double offX, double offY, double size) {
         gc.setFill(PLANT_COLOR);
         for (Vector2d pos : map.getGrasses().keySet()) {
-            // Rysujemy z marginesem (+1 px) dla efektu
+            //  margines (+1 px)
             gc.fillRect(offX + pos.getX() * size + 1, offY + pos.getY() * size + 1, size - 2, size - 2);
         }
     }
@@ -77,10 +76,8 @@ public class MapRenderer {
         for (List<Animal> animals : map.getAnimals().values()) {
             if (animals == null || animals.isEmpty()) continue;
 
-            // Wybieramy najsilniejszego do narysowania
-            Animal animal = java.util.Collections.max(animals);
+            Animal animal = java.util.Collections.max(animals); // najsilniejszy jest rysowany
 
-            // ZMIANA: map.getStartEnergy() zamiast map.getConfig().startEnergy()
             gc.setFill(calculateAnimalColor(animal, map.getStartEnergy()));
 
             gc.fillOval(offX + animal.getPosition().getX() * size,

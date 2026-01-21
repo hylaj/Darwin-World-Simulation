@@ -18,28 +18,27 @@ public class SimulationWindowManager {
         FXMLLoader loader = new FXMLLoader(getClass().getClassLoader().getResource("simulation.fxml"));
         BorderPane view = loader.load();
 
-        // 1. Inicjalizacja Modelu (Mapa + Silnik)
+        // Inicjalizacja modelu (mapa + silnik)
         DarwinMap map = new DarwinMap(config);
         SimulationEngine engine = new SimulationEngine(map);
 
-        // 2. Dodanie zapisu statystyk do pliku
+        // dodanie zapisu statystyk do pliku
         int currentId = simulationIdCounter++;
         map.addObserver(new CsvStatisticsWriter(currentId));
 
-        // 3. Konfiguracja Prezentera (Wstrzyknięcie zależności)
+        // Konfiguracja prezentera
         SimulationPresenter presenter = loader.getController();
         presenter.init(map, engine);
 
-        // 4. Uruchomienie Silnika w tle
+        // Uruchomienie silnika w tle
         Thread simulationThread = new Thread(engine);
         simulationThread.start();
 
-        // 5. Konfiguracja i pokazanie Okna
         Stage stage = new Stage();
         stage.setScene(new Scene(view));
         stage.setTitle("Darwin World - Symulacja #" + currentId);
 
-        // Zatrzymanie wątku silnika po zamknięciu okna "X"
+        // Zatrzymanie wątku silnika po zamknięciu okna
         stage.setOnCloseRequest(e -> engine.stop());
 
         stage.show();

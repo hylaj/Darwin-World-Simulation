@@ -39,7 +39,6 @@ public class StartMenuPresenter {
     private final IConfigRepository configRepository = new PropertiesConfigRepository();
     private final PresetRegistry presetRegistry = new PresetRegistry();
 
-    // Delegacja tworzenia okien do osobnej klasy (Refaktoryzacja)
     private final SimulationWindowManager windowManager = new SimulationWindowManager();
 
     @FXML

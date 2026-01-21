@@ -36,7 +36,7 @@ public class SimulationPresenter implements IMapObserver {
     private boolean isGameOver = false;
     private int dayCounter = 0;
 
-    // Metoda inicjalizująca - wywoływana przez Managera
+    // metod inicjalizująca - wywoływana przez managera
     public void init(DarwinMap map, SimulationEngine engine) {
         this.map = map;
         this.engine = engine;

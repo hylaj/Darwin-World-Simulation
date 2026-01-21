@@ -22,9 +22,6 @@ public class Vector2d {
     public boolean precedes(Vector2d other){
         return x <= other.x && y <= other.y;
     }
-    public boolean follows(Vector2d other){
-        return x >= other.x && y >= other.y;
-    }
     public Vector2d add(Vector2d other){
         return new Vector2d(x+other.x, y+other.y);
     }
@@ -34,12 +31,7 @@ public class Vector2d {
     public Vector2d upperRight(Vector2d other){
         return new Vector2d(Math.max(x, other.x), Math.max(y, other.y));
     }
-    public Vector2d lowerLeft(Vector2d other){
-        return new Vector2d(Math.min(x, other.x), Math.min(y, other.y));
-    }
-    public Vector2d opposite(){
-        return new Vector2d(-x, -y);
-    }
+
     @Override
     public boolean equals(Object other){
         if (this == other)
@@ -55,7 +47,7 @@ public class Vector2d {
     }
 
 
-    // Dodatek dla projektu Darwin World (potrzebne do FOMO)
+    // do FOMO
     public double distance(Vector2d other) {
         return Math.sqrt(Math.pow(this.x - other.x, 2) + Math.pow(this.y - other.y, 2));
     }
@@ -64,7 +56,7 @@ public class Vector2d {
         int xUnit = 0;
         int yUnit = 0;
 
-        // Jeśli x > 0 to 1, jeśli x < 0 to -1, jeśli 0 to 0
+        // Jeśli x > 0 to 1, jeśli x < 0 to -1 jeśli 0 to 0
         if (this.x > 0) xUnit = 1;
         else if (this.x < 0) xUnit = -1;
 

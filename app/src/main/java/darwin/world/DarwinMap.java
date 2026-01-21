@@ -7,7 +7,7 @@ import java.util.*;
 
 public class DarwinMap {
 
-    private final Map<Vector2d, List<Animal>> animals = new HashMap<>();
+    private final Map<Vector2d, List<Animal>> animals = new HashMap<>();    // List<Animal> - jedno pole = wiele zwierzat
     private final Map<Vector2d, Grass> grasses = new HashMap<>();
     private final SimulationConfig config;
     private final IMapTopology topology;
@@ -36,7 +36,7 @@ public class DarwinMap {
 
     public void place(Animal animal) {
         if (topology.canMoveTo(animal.getPosition())) {
-            animals.computeIfAbsent(animal.getPosition(), k -> new ArrayList<>()).add(animal);
+            animals.computeIfAbsent(animal.getPosition(), k -> new ArrayList<>()).add(animal); // computeIfAbsent: po kluczem nic nie ma =nowa ArrayList
         }
     }
 
@@ -60,17 +60,16 @@ public class DarwinMap {
         grasses.put(grass.getPosition(), grass);
     }
 
-
     public void removeDeadData() {
         List<Animal> deadAnimals = new ArrayList<>();
-        animals.values().forEach(list -> {
-            list.stream().filter(Animal::isDead).forEach(deadAnimals::add);
-            list.removeIf(Animal::isDead);
+
+        animals.values().forEach(list -> { // itearcja po listach zwierząt na każdym polu
+            list.stream().filter(Animal::isDead).forEach(deadAnimals::add); // martwe = dodanie do listy (statystyki)
+            list.removeIf(Animal::isDead); // usuniecie martwych
         });
-        animals.values().removeIf(List::isEmpty);
+        animals.values().removeIf(List::isEmpty); //czyszczenie hashMapy
         statistics.registerDeaths(deadAnimals);
     }
-
 
     public List<Animal> getAnimalsAt(Vector2d position) {
         return animals.get(position);
@@ -83,6 +82,7 @@ public class DarwinMap {
     public Map<Vector2d, Grass> getGrasses() {
         return Collections.unmodifiableMap(grasses);
     }
+
     public boolean canMoveTo(Vector2d position) {
         return topology.canMoveTo(position);
     }
@@ -91,13 +91,12 @@ public class DarwinMap {
         return topology.normalizePosition(position);
     }
 
-
+    // szukanie tlumu dla FOMO
     public List<Animal> getAnimalsInRadius(Vector2d center, int radius) {
         List<Animal> neighbors = new ArrayList<>();
-        // Iterujemy po wszystkich listach zwierząt na mapie
+
         for (List<Animal> animalList : animals.values()) {
             for (Animal animal : animalList) {
-                // Sprawdzamy dystans (korzystając z metody distance w Vector2d)
                 if (animal.getPosition().distance(center) <= radius) {
                     neighbors.add(animal);
                 }
@@ -106,15 +105,14 @@ public class DarwinMap {
         return neighbors;
     }
 
-
     public SimulationConfig getConfig() { return config; }
-    public IMapTopology getTopology() { return topology; }
     public IGrassGrowthStrategy getGrassStrategy() { return grassStrategy; }
 
     public void mapChanged() { notifyObservers(); }
     public void addObserver(IMapObserver observer) { observers.add(observer); }
     private void notifyObservers() { for (IMapObserver o : observers) o.mapChanged(this); }
 
+    // Prawo Demeter
     public int getAnimalCount() { return statsCalculator.getAnimalCount(animals); }
     public int getGrassCount() { return grasses.size(); }
     public int getFreeFieldsCount() { return statsCalculator.getFreeFieldsCount(this); }
@@ -122,7 +120,7 @@ public class DarwinMap {
     public double getAverageLifeSpan() { return statistics.getAverageLifeSpan(); }
     public double getAverageChildrenCount() { return statsCalculator.getAverageChildrenCount(animals); }
     public String getMostPopularGenotype() { return statsCalculator.getMostPopularGenotype(animals); }
-    //  Implementacja Prawa Demeter
+
     public int getWidth() { return config.width(); }
     public int getHeight() { return config.height(); }
     public int getJungleRatio() { return config.jungleRatio(); }
