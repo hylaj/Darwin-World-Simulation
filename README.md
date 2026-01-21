@@ -66,27 +66,27 @@ Podział aplikacji na warstwy:
 ## Testy Jednostkowe
 
 * **Genetyka i Rozmnażanie (`AnimalTest`, `GenotypeTest`):**
-* Weryfikacja, czy geny są dziedziczone proporcjonalnie do energii rodziców.
-* Sprawdzenie poprawności podziału genotypu (strona silniejsza/słabsza).
-* Weryfikacja cyklu życia i bilansu energetycznego.
+  - Weryfikacja, czy geny są dziedziczone proporcjonalnie do energii rodziców.
+  - Sprawdzenie poprawności podziału genotypu (strona silniejsza/słabsza).
+  - Weryfikacja cyklu życia i bilansu energetycznego.
 
 * **Rozwiązywanie Konfliktów (`ConflictResolverTest`):**
-* Upewnienie się, że w przypadku walki o zasoby wygrywa zwierzę zgodnie z hierarchią: **Energia > Wiek > Liczba dzieci > Losowo**.
+  - Upewnienie się, że w przypadku walki o zasoby wygrywa zwierzę zgodnie z hierarchią: **Energia > Wiek > Liczba dzieci > Losowo**.
 
 * **Topologia Mapy (`GlobeTopologyTest`):**
-* Testowanie logicznego "zawijania" mapy na krawędziach lewej i prawej (oś X).
-* Weryfikacja blokady ruchu na biegunach (oś Y).
+  - Testowanie logicznego "zawijania" mapy na krawędziach lewej i prawej (oś X).
+  - Weryfikacja blokady ruchu na biegunach (oś Y).
 
 * **Geometria i Wektory (`Vector2dTest`, `MapDirectionTest`):**
-* Poprawność operacji na wektorach 2D (dodawanie, relacje `precedes`, konwersja na wektory jednostkowe).
-* Testowanie rotacji kierunków i ich odwracania.
+  - Poprawność operacji na wektorach 2D (dodawanie, relacje `precedes`, konwersja na wektory jednostkowe).
+  - Testowanie rotacji kierunków i ich odwracania.
 
 * **Ekosystem i Statystyki (`JungleGrassStrategyTest`, `MapStatisticsCalculatorTest`):**
-* Statystyczna weryfikacja zasady Pareto (czy ~80% roślin faktycznie rośnie w dżungli).
-* Poprawność obliczania średnich wartości (energii, długości życia) dla populacji.
+  - Statystyczna weryfikacja zasady Pareto (czy ~80% roślin faktycznie rośnie w dżungli).
+  - Poprawność obliczania średnich wartości (energii, długości życia) dla populacji.
 
 * **Walidacja Konfiguracji (`SimulationConfigTest`):**
-* Sprawdzenie, czy `Builder` poprawnie odrzuca błędne dane (np. ujemne wymiary, koszt rozmnażania wyższy niż energia startowa).
+  - Sprawdzenie, czy `Builder` poprawnie odrzuca błędne dane (np. ujemne wymiary, koszt rozmnażania wyższy niż energia startowa).
 
 ## Uruchomienie
 
