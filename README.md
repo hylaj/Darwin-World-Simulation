@@ -1,8 +1,6 @@
 # PO_2025_PT1130_Hyla_Orlowska
 
----
 
-```markdown
 # Darwin World - Symulator Ewolucji
 
 Projekt realizowany w ramach kursu Programowanie Obiektowe. Aplikacja jest symulacją świata, w którym zwierzęta poruszają się, jedzą, rozmnażają się i umierają. Celem projektu jest obserwacja ewolucji genotypów oraz zmian populacji w czasie.
@@ -79,6 +77,4 @@ Podział aplikacji na warstwy:
 - **Mutacje:** Minimalna i maksymalna liczba genów, które ulegną zmianie u potomka.
 - **Wariant FOMO:** Specjalny tryb, w którym zwierzęta ignorują jedzenie, by podążać za tłumem (parametry: promień wzroku, próg liczebności tłumu).
 
----
 
-```
