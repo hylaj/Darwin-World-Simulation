@@ -12,7 +12,7 @@ import java.util.List;
 public class MapRenderer {
     private final Canvas canvas;
 
-    // Stałe kolory - łatwo zmienić w jednym miejscu
+    // Stałe kolory
     private static final Color BACK_COLOR = Color.rgb(43, 43, 43);
     private static final Color STEPPE_COLOR = Color.web("#ece6d8");
     private static final Color JUNGLE_COLOR = Color.web("#c1d6b8");
@@ -28,7 +28,6 @@ public class MapRenderer {
         double height = canvas.getHeight();
 
         double cellSize = calculateCellSize(map, width, height);
-        // ZMIANA: map.getWidth() zamiast map.getConfig().width()
         double offsetX = (width - (cellSize * map.getWidth())) / 2.0;
         double offsetY = (height - (cellSize * map.getHeight())) / 2.0;
 
@@ -41,7 +40,6 @@ public class MapRenderer {
     }
 
     private double calculateCellSize(DarwinMap map, double w, double h) {
-        // ZMIANA: Użycie metod delegujących (Demeter)
         double cellW = w / map.getWidth();
         double cellH = h / map.getHeight();
         return Math.min(cellW, cellH);
