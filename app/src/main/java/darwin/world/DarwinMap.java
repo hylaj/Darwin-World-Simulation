@@ -3,98 +3,186 @@ package darwin.world;
 import darwin.model.Animal;
 import darwin.model.Grass;
 import darwin.model.Vector2d;
+import darwin.model.IPositionChangeObserver;
+
 import java.util.*;
 
 public class DarwinMap {
 
-    private final Map<Vector2d, List<Animal>> animals = new HashMap<>();    // List<Animal> - jedno pole = wiele zwierzat
+    private final Map<Vector2d, List<Animal>> animals = new HashMap<>();
     private final Map<Vector2d, Grass> grasses = new HashMap<>();
     private final SimulationConfig config;
-    private final IMapTopology topology;
-    private final IGrassGrowthStrategy grassStrategy;
     private final List<IMapObserver> observers = new ArrayList<>();
-    private final Statistics statistics = new Statistics();
-    private final MapStatisticsCalculator statsCalculator = new MapStatisticsCalculator();
+    private final Random random = new Random();
 
     public DarwinMap(SimulationConfig config) {
         this.config = config;
-        this.topology = new GlobeTopology(config.width(), config.height());
-        this.grassStrategy = new JungleGrassStrategy();
-        initializeAnimals(new Random());
-    }
-
-    private void initializeAnimals(Random random) {
-        for (int i = 0; i < config.initialAnimals(); i++) {
-            Vector2d position = new Vector2d(
-                    random.nextInt(config.width()),
-                    random.nextInt(config.height())
-            );
-            Animal animal = new Animal(position, config);
-            place(animal);
-        }
     }
 
     public void place(Animal animal) {
-        if (topology.canMoveTo(animal.getPosition())) {
-            animals.computeIfAbsent(animal.getPosition(), k -> new ArrayList<>()).add(animal); // computeIfAbsent: po kluczem nic nie ma =nowa ArrayList
-        }
+        Vector2d position = animal.getPosition();
+        // tworzenie listy, jeśli jej nie ma i dodanie zwierzaka
+        animals.computeIfAbsent(position, k -> new ArrayList<>()).add(animal);
     }
 
-    public void clearAnimals() {
-        animals.clear();
-    }
-
-    public List<Animal> getAllAnimals() {
-        List<Animal> all = new ArrayList<>();
+    public void moveAnimals() {
+        // kopia listy żeby nie modyfikować podczas iteracji
+        List<Animal> allAnimals = new ArrayList<>();
         for (List<Animal> list : animals.values()) {
-            all.addAll(list);
+            allAnimals.addAll(list);
         }
-        return all;
+        animals.clear();
+
+        //każde zwierzę wykonuje ruch
+        for (Animal animal : allAnimals) {
+            animal.move(this);
+            if (!animal.isDead()) {
+                place(animal);
+            }
+        }
+        //notifyObservers();
     }
 
-    public void removeGrass(Vector2d position) {
-        grasses.remove(position);
+    public boolean isOccupied(Vector2d position) {
+        return animals.containsKey(position) && !animals.get(position).isEmpty();
     }
 
-    public void addGrass(Grass grass) {
-        grasses.put(grass.getPosition(), grass);
+    public List<Animal> objectAt(Vector2d position) {
+        // Zwraca pustą listę zamiast null, jeśli pole jest puste
+        return animals.getOrDefault(position, Collections.emptyList());
     }
 
-    public void removeDeadData() {
+
+    public void removeDeadAnimals() {
+        // jednym przejściem czyścimy listy z martwych i usuwamy puste pola z mapy
+        animals.entrySet().removeIf(entry -> {
+            List<Animal> list = entry.getValue();
+            list.removeIf(Animal::isDead);
+            return list.isEmpty();
+        });
+    }
+
+/*Jeśli zrobimy statystk (+2 pky) to removeDeadAnimals będzie zwracać liste  deadAnimals
+    public List<Animal> removeDeadAnimals() {
         List<Animal> deadAnimals = new ArrayList<>();
 
-        animals.values().forEach(list -> { // itearcja po listach zwierząt na każdym polu
-            list.stream().filter(Animal::isDead).forEach(deadAnimals::add); // martwe = dodanie do listy (statystyki)
-            list.removeIf(Animal::isDead); // usuniecie martwych
+        animals.values().forEach(list -> {
+            list.stream()
+                    .filter(Animal::isDead)
+                    .forEach(deadAnimals::add);
+
+            list.removeIf(Animal::isDead);
         });
-        animals.values().removeIf(List::isEmpty); //czyszczenie hashMapy
-        statistics.registerDeaths(deadAnimals);
+
+        animals.values().removeIf(List::isEmpty);
+
+        return deadAnimals;
+    }*/
+
+    public void consumption() {
+        Set<Vector2d> grassPositions = new HashSet<>(grasses.keySet());
+
+        for (Vector2d position : grassPositions) {
+            List<Animal> animalsAtPosition = animals.get(position);
+
+            // jeśli na polu ze zwierzakami jest trawa
+            if (animalsAtPosition != null && !animalsAtPosition.isEmpty()) {
+                // sortujemy, najsilniejszy je pierwszy
+                animalsAtPosition.sort(Comparator.reverseOrder());
+                Animal winner = animalsAtPosition.get(0);
+
+                winner.eat();
+                grasses.remove(position); // trawa znika z mapy
+            }
+        }
     }
 
-    public List<Animal> getAnimalsAt(Vector2d position) {
-        return animals.get(position);
+    public void reproduction() {
+        List<Animal> children = new ArrayList<>(); // lista na nowe dzieci
+
+        for (List<Animal> animalsAtPosition : animals.values()) {
+            if (animalsAtPosition.size() >= 2) {
+                // wybieramy dwóch najsilniejszych rodziców
+                animalsAtPosition.sort(Comparator.reverseOrder());
+                Animal parent1 = animalsAtPosition.get(0);
+                Animal parent2 = animalsAtPosition.get(1);
+
+                // Sprawdzamy czy mają wystarczająco energii
+                if (parent1.getEnergy() >= config.reproductionEnergy() &&
+                        parent2.getEnergy() >= config.reproductionEnergy()) {
+
+                    children.add(parent1.reproduce(parent2));
+                }
+            }
+        }
+        // Stawiamy wszystkie urodzone dzieci na mapie
+        for (Animal child : children) {
+            place(child);
+        }
     }
 
-    public Map<Vector2d, List<Animal>> getAnimals() {
-        return Collections.unmodifiableMap(animals);
+    public void growGrass() {
+        int plantsToGrow = config.initialPlants();
+
+        for (int i = 0; i < plantsToGrow; i++) {
+            plantOneGrass();
+        }
     }
 
-    public Map<Vector2d, Grass> getGrasses() {
-        return Collections.unmodifiableMap(grasses);
+    private void plantOneGrass() {
+        int width = config.width();
+        int height = config.height();
+
+        // Wyliczamy równik
+        int jungleHeight = (int) (height * config.jungleRatio() / 100.0);
+        int jungleLowerY = (height - jungleHeight) / 2;
+        int jungleUpperY = jungleLowerY + jungleHeight;
+
+        List<Vector2d> jungleFreeSpots = new ArrayList<>();
+        List<Vector2d> steppeFreeSpots = new ArrayList<>();
+
+        // Szukamy wolnych miejsc
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                Vector2d pos = new Vector2d(x, y);
+                if (!grasses.containsKey(pos)) {
+                    if (y >= jungleLowerY && y < jungleUpperY) {
+                        jungleFreeSpots.add(pos);
+                    } else {
+                        steppeFreeSpots.add(pos);
+                    }
+                }
+            }
+        }
+
+        Vector2d chosenPos = null;
+        // Zasada Pareto: 80% szans na dżunglę
+        boolean tryJungle = random.nextDouble() < 0.8;
+
+        if (tryJungle) {
+            if (!jungleFreeSpots.isEmpty()) {
+                chosenPos = jungleFreeSpots.get(random.nextInt(jungleFreeSpots.size()));
+            } else if (!steppeFreeSpots.isEmpty()) {
+                // jeśli dzungla jest pelna to sadzimy na stepie
+                chosenPos = steppeFreeSpots.get(random.nextInt(steppeFreeSpots.size()));
+            }
+        } else {
+            if (!steppeFreeSpots.isEmpty()) {
+                chosenPos = steppeFreeSpots.get(random.nextInt(steppeFreeSpots.size()));
+            } else if (!jungleFreeSpots.isEmpty()) {
+                // jesli step jest pelny to sadzimy w dzungli
+                chosenPos = jungleFreeSpots.get(random.nextInt(jungleFreeSpots.size()));
+            }
+        }
+
+        if (chosenPos != null) {
+            grasses.put(chosenPos, new Grass(chosenPos));
+        }
     }
 
-    public boolean canMoveTo(Vector2d position) {
-        return topology.canMoveTo(position);
-    }
-
-    public Vector2d normalizePosition(Vector2d position) {
-        return topology.normalizePosition(position);
-    }
-
-    // szukanie tlumu dla FOMO
+    // do FOMO
     public List<Animal> getAnimalsInRadius(Vector2d center, int radius) {
         List<Animal> neighbors = new ArrayList<>();
-
         for (List<Animal> animalList : animals.values()) {
             for (Animal animal : animalList) {
                 if (animal.getPosition().distance(center) <= radius) {
@@ -105,25 +193,49 @@ public class DarwinMap {
         return neighbors;
     }
 
-    public SimulationConfig getConfig() { return config; }
-    public IGrassGrowthStrategy getGrassStrategy() { return grassStrategy; }
+    public boolean canMoveTo(Vector2d position) {
+        return position.getY() >= 0 && position.getY() < config.height();
+    }
 
-    public void mapChanged() { notifyObservers(); }
-    public void addObserver(IMapObserver observer) { observers.add(observer); }
-    private void notifyObservers() { for (IMapObserver o : observers) o.mapChanged(this); }
+    public Vector2d normalizePosition(Vector2d position) {
+        int newX = position.getX();
+        int width = config.width();
 
-    // Prawo Demeter
-    public int getAnimalCount() { return statsCalculator.getAnimalCount(animals); }
-    public int getGrassCount() { return grasses.size(); }
-    public int getFreeFieldsCount() { return statsCalculator.getFreeFieldsCount(this); }
-    public double getAverageEnergy() { return statsCalculator.getAverageEnergy(animals); }
-    public double getAverageLifeSpan() { return statistics.getAverageLifeSpan(); }
-    public double getAverageChildrenCount() { return statsCalculator.getAverageChildrenCount(animals); }
-    public String getMostPopularGenotype() { return statsCalculator.getMostPopularGenotype(animals); }
+        if (newX < 0) {
+            newX = width - 1; // Przeskok z lewej na prawą
+        } else if (newX >= width) {
+            newX = 0;         // Przeskok z prawej na lewą
+        }
 
-    public int getWidth() { return config.width(); }
-    public int getHeight() { return config.height(); }
-    public int getJungleRatio() { return config.jungleRatio(); }
-    public int getDailyPlantsGrow() { return config.dailyPlantsGrow(); }
-    public int getStartEnergy() { return config.startEnergy(); }
+        // Y się nie zmienia, bo ta metoda zakłada, że canMoveTo już przeszło
+        return new Vector2d(newX, position.getY());
+    }
+
+    public void mapChanged() {
+        notifyObservers();
+    }
+
+    //Obsługa obserwatorów
+    public void addObserver(IMapObserver observer) {
+        observers.add(observer);
+    }
+
+    private void notifyObservers() {
+        for (IMapObserver observer : observers) {
+            observer.mapChanged(this);
+        }
+    }
+
+    // gettery
+    public SimulationConfig getConfig() {
+        return config;
+    }
+
+    public Map<Vector2d, List<Animal>> getAnimals() {
+        return Collections.unmodifiableMap(animals);
+    }
+
+    public Map<Vector2d, Grass> getGrasses() {
+        return Collections.unmodifiableMap(grasses);
+    }
 }
