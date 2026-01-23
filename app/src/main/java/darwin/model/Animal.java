@@ -6,25 +6,20 @@ import darwin.behaviour.IMoveStrategy;
 import darwin.world.DarwinMap;
 import darwin.world.SimulationConfig;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Animal implements Comparable<Animal>, IMapElement{
 
     private final SimulationConfig config;
-
     private int energy;
     private int age = 0;
     private int childrenCount =0;
     private final Genotype genotype;
     private Vector2d position;
     private MapDirection orientation;
-    private final List<IPositionChangeObserver> observers = new ArrayList<>();
     private final IMoveStrategy moveStrategy;
 
 
     //konstruktor dla pierwszych zwierząt
-    Animal(Vector2d position, SimulationConfig config){
+    public Animal(Vector2d position, SimulationConfig config){
         this.config = config;
         this.energy = config.startEnergy();
         this.position = position;
@@ -38,12 +33,16 @@ public class Animal implements Comparable<Animal>, IMapElement{
         this.config = P1.config;
         this.position = P1.position;
         this.energy = energyFromP1 + energyFromP2;
+
+        // Przekazujemy nową instancję RandomMutationStrategy do konstruktora Genotype
         this.genotype = new Genotype(
                 P1.genotype,
                 P2.genotype,
                 P1.energy,
                 P2.energy,
-                config.minMutations(),config.maxMutations()
+                config.minMutations(),
+                config.maxMutations(),
+                new RandomMutationStrategy() // <-- Wstrzyknięcie strategii
         );
         this.orientation = MapDirection.random();
         this.moveStrategy = createMoveStrategy();
@@ -69,10 +68,9 @@ public class Animal implements Comparable<Animal>, IMapElement{
     }
 
     public void eat(){
-        if (moveStrategy.isDistracted()) {
-            return;
+        if (canEat()) {
+            this.energy += config.plantEnergy();
         }
-        this.energy += config.plantEnergy();
     }
 
     public boolean canEat(){
@@ -80,13 +78,8 @@ public class Animal implements Comparable<Animal>, IMapElement{
     }
 
     public void move(DarwinMap map) {
-        Vector2d oldPosition = this.position;
-
+        this.age++; // Starzenie się
         this.position = moveStrategy.decideNextPosition(this, map);
-
-        if (!this.position.equals(oldPosition)){
-            positionChanged(oldPosition, this.position);
-        }
         this.energy -= config.moveEnergy();
     }
 
@@ -108,9 +101,9 @@ public class Animal implements Comparable<Animal>, IMapElement{
     }
 
     public boolean canReproduce(){
-        int reproductionEnergy = config.reproductionEnergy();
-        return energy >= reproductionEnergy;
+        return energy >= config.reproductionEnergy() && !moveStrategy.isDistracted();
     }
+
 
     public boolean isDead(){
         return energy <= 0;
@@ -118,22 +111,22 @@ public class Animal implements Comparable<Animal>, IMapElement{
 
 
     public int compareTo(Animal other){
-        // 1. Priorytet: Energia
+        // 1. Energia
         if (this.energy != other.energy) {
             return Integer.compare(this.energy, other.energy);
         }
 
-        // 2. Priorytet: Wiek
+        // 2. Wiek
         if (this.age != other.age) {
             return Integer.compare(this.age, other.age);
         }
 
-        // 3. Priorytet: Liczba dzieci
+        // 3. Liczba dzieci
         if (this.childrenCount != other.childrenCount) {
             return Integer.compare(this.childrenCount, other.childrenCount);
         }
 
-        return 0; // DO OBSŁUŻENIA w Map- jeżeli powyższe nie pozwala rozstrzygnąć, to wśród remisujących organizmów wybieramy losowo
+        return 0; // obsłużone w Map- jeżeli powyższe nie pozwala rozstrzygnąć, to wśród remisujących organizmów wybieramy losowo
 
     }
 
@@ -145,13 +138,12 @@ public class Animal implements Comparable<Animal>, IMapElement{
         this.energy -= energyAmountToReproduce;
     }
 
-    private void getOlder(){
+    public void getOlder(){
         this.age++;
     }
 
 
     // gettery i settery
-    // Potrzebne dla DarwinMap do obsługi granic i rysowania
 
     public Vector2d getPosition() {
         return position;
@@ -165,7 +157,7 @@ public class Animal implements Comparable<Animal>, IMapElement{
         this.orientation = orientation;
     }
 
-    // Mozliwe, że przyda się później
+
     public int getEnergy() {
         return energy;
     }
@@ -184,23 +176,6 @@ public class Animal implements Comparable<Animal>, IMapElement{
 
     public int getChildrenCount() {
         return childrenCount;
-    }
-
-    public String getImageResource() {
-        return "animal.png";
-    }
-
-    public void addObserver(IPositionChangeObserver observer){
-        this.observers.add(observer);
-    }
-    public void removeObserver(IPositionChangeObserver observer){
-        this.observers.remove(observer);
-    }
-
-    private void positionChanged(Vector2d oldPosition, Vector2d newPosition){
-        for (IPositionChangeObserver observer : this.observers) {
-            observer.positionChanged(this, oldPosition, newPosition);
-        }
     }
 
     public void rotate(int rotation) {
