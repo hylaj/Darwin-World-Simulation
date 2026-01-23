@@ -12,7 +12,7 @@ class SimulationConfigTest {
         // Given
         SimulationConfig.Builder builder = SimulationConfig.builder();
 
-        // When & Then - oczekujemy wyjątku przy ujemnej szerokości
+        // When & Then
         assertThrows(ValidationException.class, () -> builder.width(-10).build());
     }
 
@@ -22,7 +22,7 @@ class SimulationConfigTest {
         // Given
         SimulationConfig.Builder builder = SimulationConfig.builder()
                 .reproductionEnergy(20)
-                .reproductionCost(30); // Koszt większy niż próg!
+                .reproductionCost(30);
 
         // When & Then
         assertThrows(ValidationException.class, () -> builder.build());

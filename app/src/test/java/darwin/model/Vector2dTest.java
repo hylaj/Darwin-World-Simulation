@@ -19,10 +19,10 @@ class Vector2dTest {
         assertTrue(result);
     }
 
-    // Test sprawdza, czy metoda precedes zwraca true, gdy jeden wektor jest "mniejszy" lub równy drugiemu (lewy dolny róg)
+    // Test sprawdza, czy metoda precedes zwraca true, gdy jeden wektor jest mniejszy lub równy drugiemu (lewy dolny róg)
     @Test
     void testPrecedesTrue() {
-        // Given - wektor v1 jest "wcześniej" (mniejsze x i y) niż v2
+        // Given
         Vector2d v1 = new Vector2d(1, 1);
         Vector2d v2 = new Vector2d(2, 2);
 
@@ -33,7 +33,7 @@ class Vector2dTest {
         assertTrue(result);
     }
 
-    // Test sprawdza przypadek graniczny: precedes dla tego samego punktu powinno dać true
+    // Test sprawdza przypadek graniczny, precedes dla tego samego punktu powinno dać true
     @Test
     void testPrecedesSamePoint() {
         // Given
@@ -50,7 +50,7 @@ class Vector2dTest {
     // Test sprawdza przypadek, gdy jeden wymiar pasuje, a drugi nie (precedes powinno zwrócić false)
     @Test
     void testPrecedesFalseMixed() {
-        // Given - x się zgadza (1 <= 2), ale y nie (5 > 2)
+        // Given
         Vector2d v1 = new Vector2d(1, 5);
         Vector2d v2 = new Vector2d(2, 2);
 
@@ -61,7 +61,7 @@ class Vector2dTest {
         assertFalse(result);
     }
 
-    // Test sprawdza obliczanie górnego prawego rogu z dwóch wektorów (boundary box)
+    // Test sprawdza obliczanie górnego prawego rogu z dwóch wektorów
     @Test
     void testUpperRight() {
         // Given
@@ -75,8 +75,7 @@ class Vector2dTest {
         assertEquals(new Vector2d(4, 5), result);
     }
 
-    // Test sprawdza konwersję wektora na wektor jednostkowy (ważne dla ruchu)
-    // Sprawdzamy wszystkie ćwiartki układu współrzędnych
+    // Test sprawdza konwersję wektora na wektor jednostkowy
     @Test
     void testToUnitVector() {
         // Given

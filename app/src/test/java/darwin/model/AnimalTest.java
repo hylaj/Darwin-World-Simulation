@@ -17,7 +17,7 @@ class AnimalTest {
         int strongEnergy = 150;
         int weakEnergy = 50; // Suma 200 -> Proporcje 75% / 25%
 
-        // Mock strategii mutacji (pusta) - wyłączamy mutacje, by testować czyste dziedziczenie
+        // wyłączamy mutacje
         IMutationStrategy noMutations = (genes, min, max) -> {};
 
         // Tworzymy rodziców
@@ -89,25 +89,23 @@ class AnimalTest {
     // Test sprawdza PRIORYTET 1: Zwierzę z większą energią wygrywa w compareTo
     @Test
     void testCompareToFirstPriorityEnergy() {
-        // Given - prosta konfiguracja
+        // Given
         SimulationConfig config = SimulationConfig.builder()
                 .startEnergy(100)
                 .reproductionEnergy(50)
                 .reproductionCost(10)
                 .build();
 
-        Animal strong = new Animal(new Vector2d(0,0), config); // Ma np. 30 energii (domyślnie)
+        Animal strong = new Animal(new Vector2d(0,0), config);
         Animal weak = new Animal(new Vector2d(0,0), config);
 
-        // Zmniejszamy energię 'weak' poprzez wywołanie ruchu (lub reprodukcji - tu symulujemy stratę)
-        // Zakładamy, że reproduce zabiera energię. Stwórzmy partnera-atrapę.
+        // Zmniejszamy energię 'weak' poprzez wywołanie reprodukcji
         weak.reproduce(new Animal(new Vector2d(0,0), config));
-        // weak stracił "cost", więc strong.energy > weak.energy
 
         // When
         int result = strong.compareTo(weak);
 
-        // Then - wynik dodatni oznacza, że strong jest "większy/lepszy"
+        // Then
         assertTrue(result > 0, "Zwierzę z większą energią powinno wygrać");
     }
 

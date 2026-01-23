@@ -23,7 +23,7 @@ public class StartMenuPresenter {
     @FXML private TextField jungleRatioField;
     @FXML private TextField initialAnimalsField;
     @FXML private TextField initialPlantsField;
-    @FXML private TextField dailyPlantsGrowField; // <--- NOWE POLE
+    @FXML private TextField dailyPlantsGrowField;
     @FXML private TextField reproductionEnergyField;
     @FXML private TextField reproductionCostField;
     @FXML private TextField minMutationsField;
