@@ -5,4 +5,8 @@ public record Grass(Vector2d position) implements IMapElement {
     public Vector2d getPosition() {
         return position;
     }
+
+    public String getImageResource() {
+        return "grass.png";
+    }
 }
