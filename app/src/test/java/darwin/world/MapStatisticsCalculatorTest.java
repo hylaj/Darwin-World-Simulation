@@ -17,7 +17,7 @@ class MapStatisticsCalculatorTest {
         MapStatisticsCalculator calculator = new MapStatisticsCalculator();
         SimulationConfig config = SimulationConfig.builder().build(); // Domyślna
 
-        Animal a1 = new Animal(new Vector2d(0,0), config); // startEnergy = 30 (domyślnie)
+        Animal a1 = new Animal(new Vector2d(0,0), config);
         Animal a2 = new Animal(new Vector2d(0,0), config);
 
         a1.eat();
