@@ -3,11 +3,20 @@
   <component name="NewModuleRootManager">
     <output-test url="file://$MODULE_DIR$/../../app/build/classes/java/test" />
     <exclude-output />
-    <content url="file://$MODULE_DIR$/../../app/src/test" />
+    <content url="file://$MODULE_DIR$/../../app/src/test">
+      <sourceFolder url="file://$MODULE_DIR$/../../app/src/test/java" isTestSource="true" />
+    </content>
     <content url="file://$MODULE_DIR$/../../app/src/test" />
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="module" module-name="app.main" />
+    <orderEntry type="library" name="Gradle: org.openjfx:javafx-fxml:win:21" level="project" />
+    <orderEntry type="library" name="Gradle: org.openjfx:javafx-web:win:21" level="project" />
+    <orderEntry type="library" name="Gradle: org.openjfx:javafx-controls:win:21" level="project" />
+    <orderEntry type="library" name="Gradle: org.openjfx:javafx-media:win:21" level="project" />
+    <orderEntry type="library" name="Gradle: org.openjfx:javafx-swing:win:21" level="project" />
+    <orderEntry type="library" name="Gradle: org.openjfx:javafx-graphics:win:21" level="project" />
+    <orderEntry type="library" name="Gradle: org.openjfx:javafx-base:win:21" level="project" />
     <orderEntry type="library" name="Gradle: org.junit.jupiter:junit-jupiter:5.10.0" level="project" />
     <orderEntry type="library" name="Gradle: org.junit.jupiter:junit-jupiter-params:5.10.0" level="project" />
     <orderEntry type="library" name="Gradle: org.junit.jupiter:junit-jupiter-api:5.10.0" level="project" />
