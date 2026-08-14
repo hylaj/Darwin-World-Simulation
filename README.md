@@ -15,9 +15,9 @@ https://github.com/user-attachments/assets/0d02c6b4-4458-4b86-9831-3d19ced8b840
 
 ## Tech Stack
 
-- **Java 25** (managed via the Gradle toolchain)
-- **JavaFX 21** — GUI, including `javafx.controls`, `javafx.fxml`, `javafx.graphics`, `javafx.media`, `javafx.swing`, `javafx.web`
-- **FXML** — view layout (`simulation.fxml`, `menu.fxml`)
+- **Java 25**
+- **JavaFX 21** — GUI
+- **FXML** — view layout
 - **Gradle** (with wrapper) — build tool
 - **JUnit 5** — unit testing
 
